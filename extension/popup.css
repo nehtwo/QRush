@@ -1,0 +1,27 @@
+/* QROINK "heist noir": near-black, loot green, prisoner stripes. Dark only, by design. */
+@font-face { font-family: 'QROINK Sans'; src: url('fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+:root {
+  --bg: #0d1014; --panel: #161a20; --line: #262c35; --fg: #e8eaed; --muted: #8b95a1;
+  --loot: #22c55e; --loot-ink: #04210d; --err: #ff7b72;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; width: 340px; padding: 12px 14px 14px; font: 13px/1.4 'QROINK Sans', Inter, system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+header { display: flex; align-items: center; gap: 9px; }
+header img { display: block; border-radius: 7px; }
+h1 { flex: 1; margin: 0; font-size: 17px; font-weight: 800; letter-spacing: .08em; }
+#settings { color: var(--muted); text-decoration: none; font-size: 18px; line-height: 1; padding: 4px; border-radius: 6px; }
+#settings:hover { color: var(--fg); background: var(--panel); }
+.stripes { height: 4px; margin: 10px -14px 12px; background: repeating-linear-gradient(90deg, #e8eaed 0 6px, #0d1014 6px 12px); opacity: .55; }
+button { font: inherit; cursor: pointer; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); padding: 6px 10px; }
+button.primary { width: 100%; padding: 11px; background: var(--loot); color: var(--loot-ink); border: 0; font-weight: 700; font-size: 14px; }
+button.primary:hover { background: #2fd56b; }
+button.primary:active { transform: translateY(1px); }
+.hint { margin: 7px 0 12px; color: var(--muted); font-size: 11px; text-align: center; }
+kbd { font: 10px ui-monospace, monospace; border: 1px solid var(--line); background: var(--panel); border-radius: 4px; padding: 0 4px; color: var(--fg); }
+#drop { display: flex; flex-direction: column; gap: 4px; align-items: center; text-align: center; padding: 18px 10px;
+  border: 2px dashed #2f3742; border-radius: 12px; color: var(--muted); background: var(--panel); outline: none; }
+#drop strong { color: var(--fg); }
+#drop.over, #drop:focus { border-color: var(--loot); }
+.link { color: var(--loot); cursor: pointer; text-decoration: underline; }
+#result { margin-top: 12px; }

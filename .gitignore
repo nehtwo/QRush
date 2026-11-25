@@ -1,0 +1,16 @@
+# Dependencies (dev-only; reinstall with `npm install`)
+node_modules/
+
+# Local tool/editor settings
+.vscode/
+.idea/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Packaged builds
+*.zip
+*.crx
+*.pem

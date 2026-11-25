@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/logo.svg" width="30" height="30" alt="">
+    <h1>QROINK</h1>
+    <a href="#" id="settings" title="Settings" aria-label="Settings">⚙</a>
+  </header>
+  <div class="stripes"></div>
+
+  <button id="snip" class="primary">✂ Snip QR from this page</button>
+  <p class="hint" id="hint"></p>
+
+  <div id="drop" tabindex="0">
+    <strong>Paste a QR image</strong>
+    <span>Ctrl+V, drop an image here, or <label class="link">choose a file<input type="file" id="file" accept="image/*" hidden></label></span>
+  </div>
+
+  <div id="result" hidden></div>
+
+  <script src="src/qr-core.js"></script>
+  <script src="src/settings.js"></script>
+  <script src="src/actions.js"></script>
+  <script src="src/feedback.js"></script>
+  <script src="src/result-view.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
