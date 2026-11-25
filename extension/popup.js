@@ -58,20 +58,25 @@ async function imageDataFromBlob(blob) {
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-// The QR reader (~250 KB) loads right after the popup is drawn, not before it,
-// so the popup opens instantly; a paste waits for it only if it's somehow not ready.
-let jsQRReady = null;
-function loadJsQR() {
-  return (jsQRReady ||= new Promise((resolve, reject) => {
-    if (window.jsQR) return resolve();
+// The QR decoder (WebAssembly, ~0.9 MB) loads right after the popup is drawn, not before
+// it, so the popup opens instantly; a paste waits for it only if it's somehow not ready.
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = 'lib/jsQR.js';
+    s.src = src;
     s.onload = resolve;
     s.onerror = reject;
     document.head.append(s);
-  }));
+  });
 }
-requestAnimationFrame(() => setTimeout(() => { loadJsQR(); QRFeedback.prepare(); }, 0));
+let decoderReady = null;
+function loadDecoder() {
+  return (decoderReady ||= loadScript('lib/zxing-reader.js')
+    .then(() => loadScript('src/decoder.js'))
+    .then(() => QRDecoder.init())
+    .catch((e) => { decoderReady = null; throw e; }));
+}
+requestAnimationFrame(() => setTimeout(() => { loadDecoder().catch(() => {}); QRFeedback.prepare(); }, 0));
 
 // Opening a tab closes the popup (and its sound), so wait just long enough for the
 // built-in sound (~0.25 s) to finish.
@@ -81,8 +86,13 @@ async function processBlob(blob) {
   const settingsP = QRSettings.load();
   let decoded;
   try {
-    const [pixels] = await Promise.all([imageDataFromBlob(blob), loadJsQR()]);
-    decoded = QRCore.decodeImageData(pixels, jsQR);
+    const pixels = await imageDataFromBlob(blob);
+    try {
+      await loadDecoder();
+      [decoded] = await QRDecoder.read(pixels, 1);
+    } catch {
+      return showError("The QR reader couldn't start. Try reloading QROINK.");
+    }
   } catch {
     return showError("That file couldn't be read as an image.");
   }

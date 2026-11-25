@@ -1,7 +1,7 @@
 // Right-click menu on images:
 //   "Open QR code link"                  (setting: contextMenuOpen)
 //   "Copy pump.fun contract address"     (setting: contextMenu)
-// Runs in the background service worker (needs jsQR, QRCore, QRSettings, QRInject loaded first).
+// Runs in the background service worker (needs QRDecoder, QRCore, QRSettings, QRInject loaded first).
 (function (root) {
   const MENU_PUMP = 'qr-copy-pump-address';
   const MENU_OPEN = 'qr-open-link';
@@ -17,15 +17,16 @@
     }
   }
 
-  // Decode a region of a bitmap. Returns { text, location } (location relative to the region) or null.
-  function decodeBitmapRegion(bitmap, region) {
+  // Decode a region of a bitmap. Resolves to { text, location } (location relative to the region) or null.
+  async function decodeBitmapRegion(bitmap, region) {
     const [x, y, w, h] = region || [0, 0, bitmap.width, bitmap.height];
     const canvas = new OffscreenCanvas(w, h);
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, w, h);
     ctx.drawImage(bitmap, x, y, w, h, 0, 0, w, h);
-    return QRCore.decodeImageData(ctx.getImageData(0, 0, w, h), jsQR);
+    const [hit] = await QRDecoder.read(ctx.getImageData(0, 0, w, h), 1);
+    return hit || null;
   }
 
   // Injected into the page: finds the right-clicked image (by URL) that is most visible.
@@ -55,7 +56,7 @@
     const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 92 });
     const bitmap = await createImageBitmap(await (await fetch(dataUrl)).blob());
     const region = QRCore.cropRegion(where.rect, where.vh, bitmap.width, bitmap.height);
-    const hit = region && decodeBitmapRegion(bitmap, region);
+    const hit = region && await decodeBitmapRegion(bitmap, region);
     return hit && { text: hit.text, at: QRCore.codeCenterInView(region, hit.location, where.vh, bitmap.height) };
   }
 
@@ -68,7 +69,7 @@
     const res = await fetch(src, { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'force-cache' });
     if (!res.ok) return null;
     const bitmap = await createImageBitmap(await res.blob());
-    const hit = decodeBitmapRegion(bitmap);
+    const hit = await decodeBitmapRegion(bitmap);
     if (!hit) return null;
     const c = QRCore.locationCenter(hit.location);
     return { text: hit.text, frac: { x: c.x / bitmap.width, y: c.y / bitmap.height } };
@@ -108,6 +109,7 @@
   async function onClicked(info, tab) {
     if ((info.menuItemId !== MENU_PUMP && info.menuItemId !== MENU_OPEN) || !tab) return;
     const target = { tabId: tab.id, frameIds: [info.frameId || 0] };
+    QRDecoder.init().catch(() => {}); // compile the decoder while the page is being looked at
     // Get the copy/sound/burst code into the page while the image is being decoded.
     const injected = QRInject.ensure(target, 'feedback').then(() => true, () => false);
     const decoded = await decodeClicked(info, tab);

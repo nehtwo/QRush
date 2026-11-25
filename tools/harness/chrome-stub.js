@@ -31,13 +31,53 @@
     return format === 'jpeg' ? c.toDataURL('image/jpeg', quality / 100) : c.toDataURL('image/png');
   };
 
+  // Messaging: when the page also loads background.js (window.__withBackground), messages and
+  // ports go to its listeners, as if this page were both the tab and the service worker.
+  const msgListeners = [], connectListeners = [];
+  const TAB = { id: 1, windowId: 1, index: 0 };
+  const evt = (arr) => ({ addListener: (l) => arr.push(l) });
+  const noopEvt = { addListener() {} };
+  log.messages = [];
   window.chrome = {
     runtime: {
-      sendMessage: async (m) => { if (m.type === 'open-url') log.opened.push(m.url); return { ok: true }; },
+      sendMessage: async (m) => {
+        log.messages.push(m.type);
+        if (m.type === 'open-url') { log.opened.push(m.url); return { ok: true }; }
+        for (const l of msgListeners) {
+          let reply, replied = false;
+          const done = new Promise((res) => {
+            const keep = l(JSON.parse(JSON.stringify(m)), { tab: TAB }, (r) => { replied = true; reply = r; res(); });
+            if (keep !== true && !replied) res();
+          });
+          await done;
+          if (replied) return JSON.parse(JSON.stringify(reply ?? null));
+        }
+        return { ok: true };
+      },
+      connect: ({ name } = {}) => {
+        const side = () => ({ msg: [], disc: [] });
+        const a = side(), b = side();
+        const mk = (me, other) => ({
+          name, sender: { tab: TAB },
+          postMessage: (m) => other.msg.forEach((l) => l(m)),
+          disconnect: () => other.disc.forEach((l) => l()),
+          onMessage: evt(me.msg), onDisconnect: evt(me.disc),
+        });
+        const page = mk(a, b), worker = mk(b, a);
+        log.ports = (log.ports || 0) + 1;
+        b.disc.push(() => { log.portsClosed = (log.portsClosed || 0) + 1; });
+        connectListeners.forEach((l) => l(worker));
+        return page;
+      },
+      onMessage: evt(msgListeners),
+      onConnect: evt(connectListeners),
+      onInstalled: noopEvt,
+      onStartup: noopEvt,
       openOptionsPage() { log.tabsCreated.push('options'); },
       getManifest: () => ({ version: 'harness' }),
       getURL: (p) => '/extension/' + p,
     },
+    action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
     storage: {
       sync: {
         get: async (defaults) => ({ ...defaults, ...store }),
@@ -55,6 +95,7 @@
       onChanged: { addListener: (l) => listeners.push(l) },
     },
     commands: {
+      onCommand: noopEvt,
       getAll: async () => [
         { name: '_execute_action', description: '', shortcut: '' },
         { name: 'start-snip', description: 'Snip a QR code from this tab', shortcut: 'Alt+Shift+Q' },
@@ -62,6 +103,7 @@
     },
     tabs: {
       create: async (o) => { log.tabsCreated.push(o.url); },
+      query: async () => [TAB],
       captureVisibleTab: async (_windowId, opts) => window.fakeCapture(opts),
     },
     scripting: {
@@ -71,8 +113,11 @@
     contextMenus: {
       removeAll: async () => { log.menus.length = 0; },
       create: (o) => { log.menus.push(o); },
+      onClicked: noopEvt,
     },
   };
+  // background.js calls importScripts(); the harness page loads those files with <script> tags.
+  window.importScripts = () => {};
 
   if (navigator.clipboard) {
     navigator.clipboard.writeText = async (t) => { log.copied.push(t); };

@@ -1,13 +1,11 @@
 // Snipping overlay. Injected into the current tab by background.js (once per extension
-// version, see src/inject.js), then started with window.__qrSnapStart(screenshotDataUrl, settings).
+// version, see src/inject.js), then started with window.__qrSnapStart(screenshotDataUrl, settings, snipId).
+// Decoding happens in the background service worker (content scripts can't run the
+// WebAssembly decoder): it auto-detects codes as soon as the screenshot is taken, and
+// this overlay sends it clicks and drags. All coordinates sent are screenshot pixels.
 (function () {
-  const MAX_AUTO_CODES = 4;
-  const DETECT_MAX_WIDTH = 1280; // auto-detect scans a downscaled copy to stay light
   const OPEN_DELAY_MS = 150;     // after a copy, a beat for the burst before the new tab takes focus
-
-  // Hand the main thread back between scan steps (scheduler.yield where available).
-  const yieldToPage = () => (globalThis.scheduler && scheduler.yield
-    ? scheduler.yield() : new Promise((r) => setTimeout(r, 0)));
+  const KEEPALIVE_MS = 20000;    // pings keep the service worker (and the screenshot it holds) alive
 
   // Sized to innerWidth/innerHeight (100vw/100vh include the scrollbar, like the
   // captured screenshot does) so overlay pixels line up with the capture.
@@ -62,9 +60,18 @@
     return createImageBitmap(new Blob([bytes], { type }));
   }
 
-  window.__qrSnapStart = async function (dataUrl, settings) {
+  window.__qrSnapStart = async function (dataUrl, settings, snipId) {
     if (window.__qrSnapClose) window.__qrSnapClose();
     QRFeedback.prepare(); // load sound settings/file now so a copy sounds instantly
+
+    // Connection to the service worker for this snip; closing it frees the screenshot there.
+    let port = null, keepalive = 0;
+    try {
+      port = chrome.runtime.connect({ name: 'qroink-snip' });
+      port.postMessage({ snipId });
+      keepalive = setInterval(() => { try { port.postMessage({ snipId }); } catch { clearInterval(keepalive); } }, KEEPALIVE_MS);
+    } catch { /* extension reloaded: decoding falls back to sending pixels */ }
+    const ask = (msg) => chrome.runtime.sendMessage({ ...msg, snipId }).catch(() => null);
 
     const host = document.createElement('qr-snap-overlay');
     const shadow = host.attachShadow({ mode: 'closed' });
@@ -113,6 +120,8 @@
       if (closed) return;
       closed = true;
       host.remove();
+      clearInterval(keepalive);
+      try { if (port) port.disconnect(); } catch { /* already gone */ }
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('wheel', blockScroll, { capture: true });
       delete window.__qrSnapClose;
@@ -167,39 +176,42 @@
     canvas.height = img.height;
     canvas.style.width = img.width / scale + 'px';
     canvas.style.height = img.height / scale + 'px';
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const ctx = canvas.getContext('2d'); // pixels are only read back in the rare fallback
     ctx.drawImage(img, 0, 0);
     img.close();
 
-    // --- Auto-detect: one pass over a downscaled copy when the snip starts.
-    // Tiles are decoded one per timer tick so the page never freezes, and the
-    // scan stops as soon as the user starts dragging or closes the overlay.
-    let stopScan = false;
-    (async () => {
-      const detScale = Math.min(1, DETECT_MAX_WIDTH / canvas.width);
-      const det = document.createElement('canvas');
-      det.width = Math.round(canvas.width * detScale);
-      det.height = Math.round(canvas.height * detScale);
-      const dctx = det.getContext('2d', { willReadFrequently: true });
-      dctx.imageSmoothingQuality = 'high';
-      dctx.drawImage(canvas, 0, 0, det.width, det.height);
-      const pixels = dctx.getImageData(0, 0, det.width, det.height);
-      const codes = new Map();
-      for (const region of QRCore.scanRegions(det.width, det.height)) {
-        await yieldToPage();
-        if (closed || stopScan || codes.size >= MAX_AUTO_CODES) break;
-        for (const hit of QRCore.decodeAllInRegion(pixels, region, jsQR)) {
-          if (codes.has(hit.text) || codes.size >= MAX_AUTO_CODES) continue;
-          codes.set(hit.text, hit);
-          showCode(hit, scale * detScale);
-          found = codes.size;
-          updateBar();
-        }
-      }
+    // --- Auto-detect: the service worker scans the full-resolution screenshot as soon as
+    // it's taken (off this page's main thread); this just shows what it found.
+    ask({ type: 'snip-codes' }).then((res) => {
       if (closed) return;
+      const codes = (res && res.codes) || [];
+      for (const code of codes) showCode(code, scale);
+      found = codes.length;
       scanning = false;
       updateBar();
-    })();
+    });
+
+    // Fallback when the service worker no longer has the screenshot (it was restarted):
+    // send it this part of the screenshot as a PNG.
+    function cropPng(x, y, w, h) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      c.getContext('2d').drawImage(canvas, x, y, w, h, 0, 0, w, h);
+      return c.toDataURL('image/png');
+    }
+    function clampBox(x, y, w, h) {
+      const x0 = Math.max(0, Math.min(canvas.width - 1, Math.round(x))), y0 = Math.max(0, Math.min(canvas.height - 1, Math.round(y)));
+      return [x0, y0, Math.max(1, Math.min(canvas.width - x0, Math.round(w))), Math.max(1, Math.min(canvas.height - y0, Math.round(h)))];
+    }
+    async function decode(msg, box) {
+      let res = await ask(msg);
+      if (res && res.missing) {
+        const [x, y, w, h] = clampBox(...box);
+        res = await ask({ ...msg, image: cropPng(x, y, w, h), origin: [x, y] });
+      }
+      return res && res.hit;
+    }
 
     // Panel with a message (nothing decoded), placed near a point.
     function showMessage(message, x, y) {
@@ -215,11 +227,11 @@
 
     // --- Click mode: decode the code under the cursor straight from the full-resolution
     // screenshot (works before, or without, the auto-detect scan finding it).
-    let fullPixels = null;
-    function grabAt(x, y) {
-      fullPixels ||= ctx.getImageData(0, 0, canvas.width, canvas.height);
+    async function grabAt(x, y) {
       const sizes = [200, 400, 700].map((s) => Math.round(s * scale));
-      const hit = QRCore.decodeAt(fullPixels, x * scale, y * scale, jsQR, sizes);
+      const px = x * scale, py = y * scale, big = sizes[sizes.length - 1];
+      const hit = await decode({ type: 'snip-decode-at', x: px, y: py, sizes }, [px - big / 2, py - big / 2, big, big]);
+      if (closed) return;
       if (!hit) {
         return showMessage('No QR code there. Click right on one, or use "Drag a box instead".', x - 160, y + 16);
       }
@@ -235,7 +247,7 @@
       grabAt(e.clientX, e.clientY);
     });
 
-    // Highlight a detected code with an "Open link" chip. toCss: detection pixels per CSS pixel.
+    // Highlight a detected code with an "Open link" chip. toCss: screenshot pixels per CSS pixel.
     function showCode(code, toCss) {
       const pts = Object.values(code.location).map((p) => ({ x: p.x / toCss, y: p.y / toCss }));
       const x0 = Math.min(...pts.map((p) => p.x)), x1 = Math.max(...pts.map((p) => p.x));
@@ -265,7 +277,6 @@
     root.addEventListener('mousedown', (e) => {
       if (mode !== 'drag' || e.button !== 0 || bar.contains(e.composedPath()[0])) return;
       e.preventDefault();
-      stopScan = true;
       status.textContent = 'Release to scan the selection';
       root.querySelectorAll('.panel').forEach((n) => n.remove());
       start = { x: e.clientX, y: e.clientY };
@@ -278,7 +289,7 @@
       Object.assign(sel.style, { left: x + 'px', top: y + 'px',
         width: Math.abs(e.clientX - start.x) + 'px', height: Math.abs(e.clientY - start.y) + 'px' });
     });
-    root.addEventListener('mouseup', (e) => {
+    root.addEventListener('mouseup', async (e) => {
       if (!start) return;
       const x = Math.min(start.x, e.clientX), y = Math.min(start.y, e.clientY);
       const w = Math.abs(e.clientX - start.x), h = Math.abs(e.clientY - start.y);
@@ -291,7 +302,8 @@
       }
       const sx = Math.round(x * scale), sy = Math.round(y * scale);
       const sw = Math.max(1, Math.round(w * scale)), sh = Math.max(1, Math.round(h * scale));
-      const decoded = QRCore.decodeImageData(ctx.getImageData(sx, sy, sw, sh), jsQR);
+      const decoded = await decode({ type: 'snip-decode-rect', rect: [sx, sy, sw, sh] }, [sx, sy, sw, sh]);
+      if (closed) return;
       const anchor = { x, y: y + h + 8 };
       if (decoded) finish(decoded.text, anchor, { center: { x: x + w / 2, y: y + h / 2 } });
       else showMessage('No QR code found. Try a tighter or larger selection.', anchor.x, anchor.y);

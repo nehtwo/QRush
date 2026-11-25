@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Grab the link from any QR code on your screen, instantly. No phone needed.</b><br>
-  A tiny, fast, private browser extension for Chrome, Edge, Brave, Opera, Vivaldi and other Chromium browsers.
+  A fast, private browser extension for Chrome, Edge, Brave, Opera, Vivaldi and other Chromium browsers.
 </p>
 
 ---
@@ -27,29 +27,36 @@ QROINK was optimised end to end so that grabbing a QR code feels instant, with n
 
 | | |
 |---|---|
-| **~16 ms** | to decode the QR code you click, on a busy full-HD screen |
+| **~1–2 ms** | to decode the QR code you click, on a 2560×1440 screen |
+| **~50 ms** | from screenshot to every QR code on a 2560×1440 screen found, at full resolution (~13 ms of it is the scan itself) |
 | **~150 ms** | from your click to the link opening (just enough for the "copied" feedback to show) |
 | **0 ms** | spent on pages until you use it: no background scripts run on websites |
 | **0 network requests** | for normal use: everything happens on your device |
-| **~72 KB** | of QROINK's own code. No frameworks, no build step, no trackers |
+| **~75 KB** | of QROINK's own code. No frameworks, no build step, no trackers |
 
 How it stays fast:
 
-- **Nothing runs until you ask.** QROINK has no content scripts and no access to websites by default. Its code is
-  only added to a tab when you press the shortcut, click **Snip**, or use the right-click menu.
+- **A native-speed QR reader.** QROINK uses [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) compiled to
+  WebAssembly. In a benchmark against the pure-JavaScript reader it replaced (jsQR), it was **about 40× faster at
+  finding every code on a screen** (3 ms instead of 127 ms on downscaled 2560×1440 screenshots), found **52 codes
+  where jsQR found 22**, and never missed a code jsQR read. It also reads light-on-dark codes on dark-mode pages
+  and codes sitting a few pixels from each other, which jsQR often missed.
+- **Off the page's main thread.** All decoding runs in QROINK's background worker, never on the web page, so the
+  page can't stutter while QROINK scans it.
+- **Scanning starts before the overlay is even up.** The worker begins looking for codes the moment the screenshot
+  is taken, while the overlay is still opening.
 - **Click-to-decode.** Instead of making you draw a box, QROINK decodes the area right under your cursor, starting
-  small (fastest) and widening only if needed. Big codes are read at half resolution, which is about 4× less work.
+  small (fastest) and widening only if needed.
 - **Fast screenshots.** The tab is captured as a high-quality JPEG rather than PNG. On a photo-heavy 1080p page
   that's **17 ms instead of 66 ms** to encode and **1 MB instead of 4.5 MB** to pass around, and QR codes still
   decode reliably.
 - **Native decoding.** Screenshot data is unpacked with the browser's built-in base64 decoder where available
   (**2 ms instead of 12 ms**).
-- **Never freezes the page.** Auto-detection scans a downscaled copy of the screen in small steps (about 60 ms each),
-  handing control back to the browser between steps, and stops the moment you click or drag.
-- **Inject once.** The QR reader is added to a tab once per extension version. Using QROINK again in the same tab
-  skips reloading it.
-- **Instant popup.** The popup draws first and loads the ~250 KB QR reader right after, in the background.
-- **Work in parallel.** Capturing the screen, preparing the page and loading settings all happen at the same time.
+- **Inject once, and inject little.** The overlay's scripts are added to a tab once per extension version, and the
+  QR reader itself is never injected into pages at all.
+- **Instant popup.** The popup draws first and loads the QR reader right after, in the background.
+- **Work in parallel.** Capturing the screen, preparing the page, loading settings and starting the QR reader all
+  happen at the same time.
 - **Feedback without lag.** Your copy sound is loaded and decoded ahead of time, so it plays the instant something
   is copied.
 - **Lean styling.** Plain CSS with no blur effects, and animations that only use `transform` and `opacity` (the
@@ -184,7 +191,10 @@ ads and no remote servers. Everything happens locally in your browser.
 - Settings (a few on/off switches, volume and snip mode) are saved with your browser's extension storage. If browser
   sync is on, your browser may sync those switches between your devices. Your custom sound (if any) stays on this
   device.
-- No code is downloaded from the internet; everything QROINK runs ships in this repository.
+- No code is downloaded from the internet; everything QROINK runs ships in this repository. The QR reader is
+  WebAssembly, which Chrome only lets an extension run if its manifest says so (`'wasm-unsafe-eval'`). That setting
+  covers QROINK's own extension pages, and MV3 extensions can only load code from their own files, so it can't be
+  used to run anything from a website.
 - One edge case: if a right-clicked image can't be read from the screen (for example, it's inside an embedded
   frame), QROINK re-reads that same image from its address, using the browser's cached copy where possible, with no
   cookies and no referrer. Nothing about you is sent.
@@ -227,11 +237,11 @@ bookmarks, downloads or cookie access.
 ```text
 extension/           ← the extension (this is the folder you load in the browser)
   manifest.json
-  background.js      service worker: snip start, right-click menu, opening links
+  background.js      service worker: screenshots, all QR decoding for snips, right-click menu, opening links
   popup.*            toolbar popup (paste + Snip button)
   options.*          settings page
-  src/               shared code: QR logic, overlay, feedback, settings
-  lib/jsQR.js        QR decoder (Apache-2.0)
+  src/               shared code: QR logic, decoder wrapper, overlay, feedback, settings
+  lib/zxing-*        QR decoder: zxing-wasm reader build (MIT + Apache-2.0)
   fonts/inter.woff2  UI font (SIL OFL 1.1)
   icons/             logo source (SVG) and PNG icons
 tests/               unit tests (Node's built-in test runner)
@@ -250,7 +260,8 @@ To regenerate the PNG icons from the SVGs, run the dev server and call `renderAl
 ## Credits & licences
 
 - QROINK is released under the **[MIT License](LICENSE)**.
-- [jsQR](https://github.com/cozmo/jsQR) (Apache License 2.0) decodes the QR codes.
+- [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) (Apache License 2.0), compiled to WebAssembly by
+  [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), decodes the QR codes.
 - [Inter](https://github.com/rsms/inter) by Rasmus Andersson (SIL Open Font License 1.1) is the UI font.
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details.

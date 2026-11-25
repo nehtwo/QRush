@@ -5,7 +5,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.json': 'application/json', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
 
 createServer(async (req, res) => {
   // Dev-only: tools/harness/render-icons.html posts rendered PNGs here.
@@ -27,7 +27,7 @@ createServer(async (req, res) => {
     if (extname(file) === '.html' && new URL(req.url, 'http://x').searchParams.has('stub')) {
       body = body.toString().replace('<head>', '<head><script src="/tools/harness/chrome-stub.js"></script>');
     }
-    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
+    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch { res.writeHead(404); res.end('not found'); }
-}).listen(5178, () => console.log('serving on http://localhost:5178'));
+}).listen(Number(process.env.PORT) || 5178, function () { console.log(`serving on http://localhost:${this.address().port}`); });

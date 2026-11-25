@@ -16,14 +16,17 @@
   <div class="card" style="left:80px;top:420px"><img id="q3" src="q-js.png" width="120"></div>
   <div class="card" style="left:420px;top:460px"><img id="q4" src="q-web.png" width="64"></div><!-- small code: ~2 px per module -->
   <div style="height:2400px"></div><!-- makes the page scroll, so a scrollbar is present -->
-  <script src="/extension/lib/jsQR.js"></script>
+  <!-- "Service worker" side (decoder + background.js), then the injected "content script" side. -->
+  <script src="/extension/lib/zxing-reader.js"></script>
+  <script src="/extension/src/decoder.js"></script>
   <script src="/extension/src/qr-core.js"></script>
   <script src="/extension/src/settings.js"></script>
+  <script src="/extension/src/inject.js"></script>
+  <script src="/extension/src/context-menu.js"></script>
+  <script src="/extension/background.js"></script>
   <script src="/extension/src/actions.js"></script>
   <script src="/extension/src/feedback.js"></script>
   <script src="/extension/src/result-view.js"></script>
   <script src="/extension/src/snip.js"></script>
-  <script src="/extension/src/inject.js"></script>
-  <script src="/extension/src/context-menu.js"></script>
 </body>
 </html>

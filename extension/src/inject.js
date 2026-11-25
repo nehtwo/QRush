@@ -1,12 +1,13 @@
 // Background helper: inject a bundle of scripts into a tab once per extension version.
-// Re-snipping the same tab then skips re-parsing jsQR etc., and after an update
-// (new version) the new code is always injected.
+// Re-snipping the same tab then skips re-parsing the scripts, and after an update
+// (new version) the new code is always injected. No decoder is injected: decoding
+// happens in the service worker.
 (function (root) {
   const VERSION = chrome.runtime.getManifest().version;
   const FONT_FAMILY = 'QROINK Sans';
 
   const BUNDLES = {
-    snip: ['lib/jsQR.js', 'src/qr-core.js', 'src/settings.js', 'src/actions.js', 'src/feedback.js',
+    snip: ['src/qr-core.js', 'src/settings.js', 'src/actions.js', 'src/feedback.js',
       'src/result-view.js', 'src/snip.js'],
     feedback: ['src/qr-core.js', 'src/settings.js', 'src/actions.js', 'src/feedback.js'],
   };

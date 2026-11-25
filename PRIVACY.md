@@ -1,6 +1,6 @@
 # QROINK Privacy Policy
 
-_Last updated: 25 November 2026_
+_Last updated: 26 November 2026_
 
 QROINK is a browser extension that reads QR codes. **It does not collect, sell, share or transmit any personal
 data.** It has no analytics, no tracking, no advertising, no user accounts and no servers of its own.
@@ -9,7 +9,7 @@ data.** It has no analytics, no tracking, no advertising, no user accounts and n
 
 | Data | When | Where it goes |
 |---|---|---|
-| **Screenshot of the current tab** | Only when you press the QROINK shortcut, click **Snip**, or use a QROINK right-click item. | Processed in memory on your device to find QR codes, then discarded. Never saved to disk, never uploaded. |
+| **Screenshot of the current tab** | Only when you press the QROINK shortcut, click **Snip**, or use a QROINK right-click item. | Processed in memory on your device, by QROINK's own background worker, to find QR codes. Kept in memory only while the snip overlay is open, then discarded. Never saved to disk, never uploaded. |
 | **QR code contents** (links, text) | When a code is decoded. | Shown to you, opened in a new tab if it's a web link and you asked for that, or copied to your clipboard if you asked for that. Not stored or logged. |
 | **Images you paste or drop into the popup** | Only when you paste or drop one. | Decoded in memory, then discarded. |
 | **Clipboard** | Only **written** to, when a copy happens (a pump.fun contract address, or when you click Copy). | Your clipboard. QROINK never reads your clipboard in the background; the popup only receives an image when you paste one into it yourself. |
@@ -19,7 +19,8 @@ data.** It has no analytics, no tracking, no advertising, no user accounts and n
 ## Network activity
 
 In normal use QROINK makes **no network requests**. All of its code, the QR decoder and the font are bundled with
-the extension; nothing is downloaded or executed from the internet.
+the extension; nothing is downloaded or executed from the internet. (The QR decoder is WebAssembly. Its library would
+normally fetch that file from a public CDN; QROINK always loads its own bundled copy instead.)
 
 The single exception: if you use a right-click item on an image that QROINK can't read from the screen (for example,
 an image inside an embedded frame), it re-reads **that same image** from the address the page already loaded it
