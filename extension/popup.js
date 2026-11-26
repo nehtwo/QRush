@@ -81,6 +81,8 @@ requestAnimationFrame(() => setTimeout(() => { loadDecoder().catch(() => {}); QR
 // Opening a tab closes the popup (and its sound), so wait just long enough for the
 // built-in sound (~0.25 s) to finish. Skipped when the user turns the pause off in Settings.
 const POPUP_OPEN_DELAY_MS = 250;
+// Same for the scan chime (~0.2 s) before a link opens. Only when the chime is turned on.
+const POPUP_SCAN_SOUND_MS = 180;
 
 async function processBlob(blob) {
   const settingsP = QRSettings.load();
@@ -99,6 +101,10 @@ async function processBlob(blob) {
   resultBox.hidden = false;
   if (!decoded) return QRResultView.render(resultBox, null, { emptyMessage: 'No QR code found in that image.' });
   const settings = await settingsP;
+  QRFeedback.scanned(decoded.text, settings);
+  if (QRActions.willOpen(decoded.text, settings) && QRFeedback.scanWillPlay(decoded.text, settings)) {
+    await new Promise((res) => setTimeout(res, POPUP_SCAN_SOUND_MS));
+  }
   const result = await QRActions.handle(decoded.text, settings, {
     onCopied: async () => {
       const r = drop.getBoundingClientRect();

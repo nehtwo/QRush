@@ -57,12 +57,13 @@ Open them with the gear icon in the popup.
 - **Click or drag** to grab codes (click is default)
 - **Open links automatically** (on by default)
 - **Right-click menu** items on/off
+- **Scan sound**: a short chime whenever a code is read, with volume and your own sound file option
 - **pump.fun section** (collapsed by default):
   - copy contract addresses (off by default)
   - copy only, don't open the page
   - short pause before opening so you see the "Copied" animation (can be turned off)
   - right-click copy item
-  - copy sound, volume, or your own sound file (under 2 MB)
+  - cha-ching sound when an address is copied, volume, or your own sound file (under 2 MB)
 - **Shortcuts** can be changed on the browser's shortcuts page
 
 ## Privacy

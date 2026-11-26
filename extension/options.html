@@ -87,6 +87,34 @@
       </label>
     </section>
 
+    <section class="card raised">
+      <h2>Scan sound</h2>
+      <label class="opt">
+        <input type="checkbox" id="scanSoundEnabled">
+        <span><strong>Play a sound when a QR code is read</strong><br>
+          <span class="desc">A short chime when you click, drag, paste or right-click a QR code. pump.fun address
+            copies play their own sound instead.</span></span>
+      </label>
+      <div class="row" id="scanSoundRows">
+        <div class="line">
+          <span class="lbl">Volume</span>
+          <input type="range" id="scanVolume" min="0" max="1" step="0.05">
+          <span id="scanVolumeVal" class="desc"></span>
+        </div>
+        <div class="line">
+          <span class="lbl">Sound</span>
+          <span id="scanSoundName" class="sound-name"></span>
+        </div>
+        <div class="line buttons">
+          <button class="secondary" id="chooseScanSound">Choose sound file…</button>
+          <input type="file" id="scanSoundFile" accept="audio/*" hidden>
+          <button class="secondary" id="resetScanSound">Use built-in sound</button>
+          <button class="secondary" id="testScanSound">▶ Test</button>
+        </div>
+        <div id="scanSoundMsg" class="desc"></div>
+      </div>
+    </section>
+
     <details class="card raised" id="pumpSection">
       <summary>
         <span class="tag coral">pump.fun</span>
@@ -125,7 +153,7 @@
         <label class="opt">
           <input type="checkbox" id="soundEnabled">
           <span><strong>Play a sound when an address is copied</strong><br>
-            <span class="desc">A small burst with "Copied to Clipboard" always appears; this adds a sound.</span></span>
+            <span class="desc">A cash-register "cha-ching". A small burst with "Copied to Clipboard" always appears; this adds the sound.</span></span>
         </label>
         <div class="row" id="soundRows">
           <div class="line">

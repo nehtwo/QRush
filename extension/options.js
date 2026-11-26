@@ -15,6 +15,18 @@ function flashSaved() {
   timer = setTimeout(() => { saved.textContent = ''; }, 1500);
 }
 
+// The two sounds share the same controls; element ids differ by prefix.
+//  copy: pump.fun address copied (ids: soundEnabled, volume, soundName, chooseSound, ...)
+//  scan: any QR code read (ids: scanSoundEnabled, scanVolume, scanSoundName, chooseScanSound, ...)
+const SOUNDS = {
+  copy: { enabled: 'soundEnabled', volume: 'volume', volumeVal: 'volumeVal', rows: 'soundRows', name: 'soundName',
+    choose: 'chooseSound', file: 'soundFile', reset: 'resetSound', test: 'testSound', msg: 'soundMsg',
+    builtInName: 'Built-in cha-ching', burst: true },
+  scan: { enabled: 'scanSoundEnabled', volume: 'scanVolume', volumeVal: 'scanVolumeVal', rows: 'scanSoundRows',
+    name: 'scanSoundName', choose: 'chooseScanSound', file: 'scanSoundFile', reset: 'resetScanSound',
+    test: 'testScanSound', msg: 'scanSoundMsg', builtInName: 'Built-in chime', burst: false },
+};
+
 // Options that only make sense while another one is on.
 function updateDependent() {
   const pumpOn = $('pumpCopy').checked;
@@ -24,9 +36,11 @@ function updateDependent() {
   const pauseApplies = pumpOn && !$('pumpNoOpen').checked;
   $('copyFeedbackDelay').disabled = !pauseApplies;
   $('copyFeedbackDelayRow').classList.toggle('disabled', !pauseApplies);
-  const soundOn = $('soundEnabled').checked;
-  $('volume').disabled = !soundOn;
-  $('soundRows').classList.toggle('disabled', !soundOn);
+  for (const ids of Object.values(SOUNDS)) {
+    const on = $(ids.enabled).checked;
+    $(ids.volume).disabled = !on;
+    $(ids.rows).classList.toggle('disabled', !on);
+  }
 }
 
 QRSettings.load().then((s) => {
@@ -49,32 +63,23 @@ QRSettings.load().then((s) => {
       flashSaved();
     });
   }
-  const vol = $('volume');
-  vol.value = s.volume;
-  const showVol = () => { $('volumeVal').textContent = Math.round(vol.value * 100) + '%'; };
-  showVol();
-  vol.addEventListener('input', showVol);
-  vol.addEventListener('change', async () => {
-    await QRSettings.save({ volume: Number(vol.value) });
-    flashSaved();
-    QRFeedback.prepare();
-    QRFeedback.playSound();
-  });
+  for (const [kind, ids] of Object.entries(SOUNDS)) {
+    const vol = $(ids.volume);
+    vol.value = s[ids.volume];
+    const showVol = () => { $(ids.volumeVal).textContent = Math.round(vol.value * 100) + '%'; };
+    showVol();
+    vol.addEventListener('input', showVol);
+    vol.addEventListener('change', async () => {
+      await QRSettings.save({ [ids.volume]: Number(vol.value) });
+      flashSaved();
+      QRFeedback.prepare();
+      QRFeedback.playSound({ kind });
+    });
+  }
   updateDependent();
 });
 
-// --- Custom sound ---
-function soundMsg(text, isError = false) {
-  $('soundMsg').textContent = text;
-  $('soundMsg').className = isError ? 'desc err' : 'desc';
-}
-
-async function renderSound() {
-  const sound = await QRSettings.loadSound();
-  $('soundName').textContent = sound ? sound.name : 'Built-in pop';
-  $('resetSound').hidden = !sound;
-}
-
+// --- Custom sounds ---
 function readAsDataUrl(file) {
   return new Promise((resolve, reject) => {
     const r = new FileReader();
@@ -84,45 +89,58 @@ function readAsDataUrl(file) {
   });
 }
 
-$('chooseSound').addEventListener('click', () => $('soundFile').click());
-$('soundFile').addEventListener('change', async (e) => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  if (file.size > QRSettings.MAX_SOUND_BYTES) {
-    return soundMsg(`That file is ${(file.size / 1048576).toFixed(1)} MB. Please pick one under 2 MB.`, true);
-  }
-  let duration;
-  try {
-    const ac = new AudioContext();
-    duration = (await ac.decodeAudioData(await file.arrayBuffer())).duration;
-    ac.close();
-  } catch {
-    return soundMsg("That file couldn't be played. Try an MP3, WAV or OGG file.", true);
-  }
-  await QRSettings.saveSound({ name: file.name, dataUrl: await readAsDataUrl(file) });
-  QRFeedback.prepare();
-  await renderSound();
-  soundMsg(duration > QRFeedback.MAX_SOUND_SECONDS
-    ? `Saved. It's ${duration.toFixed(1)} s long, so only the first ${QRFeedback.MAX_SOUND_SECONDS} s will play.`
-    : 'Saved.');
-  QRFeedback.playSound({ force: true });
-});
+function setupSound(kind, ids) {
+  const msg = (text, isError = false) => {
+    $(ids.msg).textContent = text;
+    $(ids.msg).className = isError ? 'desc err' : 'desc';
+  };
+  const render = async () => {
+    const sound = await QRSettings.loadSound(kind);
+    $(ids.name).textContent = sound ? sound.name : ids.builtInName;
+    $(ids.reset).hidden = !sound;
+  };
+  const test = () => {
+    QRFeedback.playSound({ kind, force: true });
+    if (ids.burst) {
+      const r = $(ids.test).getBoundingClientRect();
+      QRFeedback.showImpact(r.left + r.width / 2, r.top + r.height / 2);
+    }
+  };
 
-$('resetSound').addEventListener('click', async () => {
-  await QRSettings.clearSound();
-  QRFeedback.prepare();
-  await renderSound();
-  soundMsg('Back to the built-in sound.');
-});
-
-$('testSound').addEventListener('click', () => {
-  const r = $('testSound').getBoundingClientRect();
-  QRFeedback.playSound({ force: true });
-  QRFeedback.showImpact(r.left + r.width / 2, r.top + r.height / 2);
-});
-
-renderSound();
+  $(ids.choose).addEventListener('click', () => $(ids.file).click());
+  $(ids.file).addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > QRSettings.MAX_SOUND_BYTES) {
+      return msg(`That file is ${(file.size / 1048576).toFixed(1)} MB. Please pick one under 2 MB.`, true);
+    }
+    let duration;
+    try {
+      const ac = new AudioContext();
+      duration = (await ac.decodeAudioData(await file.arrayBuffer())).duration;
+      ac.close();
+    } catch {
+      return msg("That file couldn't be played. Try an MP3, WAV or OGG file.", true);
+    }
+    await QRSettings.saveSound({ name: file.name, dataUrl: await readAsDataUrl(file) }, kind);
+    QRFeedback.prepare();
+    await render();
+    msg(duration > QRFeedback.MAX_SOUND_SECONDS
+      ? `Saved. It's ${duration.toFixed(1)} s long, so only the first ${QRFeedback.MAX_SOUND_SECONDS} s will play.`
+      : 'Saved.');
+    QRFeedback.playSound({ kind, force: true });
+  });
+  $(ids.reset).addEventListener('click', async () => {
+    await QRSettings.clearSound(kind);
+    QRFeedback.prepare();
+    await render();
+    msg('Back to the built-in sound.');
+  });
+  $(ids.test).addEventListener('click', test);
+  render();
+}
+for (const [kind, ids] of Object.entries(SOUNDS)) setupSound(kind, ids);
 
 const LABELS = {
   'start-snip': 'Snip a QR code from the current tab',

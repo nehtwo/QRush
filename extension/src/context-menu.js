@@ -106,6 +106,11 @@
     else QRFeedback.celebrate(innerWidth / 2, innerHeight - 60);
   }
 
+  // Injected into the page: the scan chime (after the feedback bundle is in).
+  function pageScanSound() {
+    if (window.QRFeedback) QRFeedback.playSound({ kind: 'scan' });
+  }
+
   async function onClicked(info, tab) {
     if ((info.menuItemId !== MENU_PUMP && info.menuItemId !== MENU_OPEN) || !tab) return;
     const target = { tabId: tab.id, frameIds: [info.frameId || 0] };
@@ -120,8 +125,11 @@
       const link = text && QRCore.classify(text);
       if (link && link.kind === 'web') {
         chrome.tabs.create({ url: link.url, index: tab.index + 1 });
+        // The chime plays from the page the code was on; it keeps playing after the new tab opens.
+        if (await injected) chrome.scripting.executeScript({ target, func: pageScanSound }).catch(() => {});
         return;
       }
+      if (text && (await injected)) chrome.scripting.executeScript({ target, func: pageScanSound }).catch(() => {});
       message = !text ? 'No QR code found in that image.'
         : `That QR code isn't a web link: ${text.length > 80 ? text.slice(0, 80) + '…' : text}`;
     } else {
@@ -138,5 +146,5 @@
     } catch { /* tab closed or navigated away */ }
   }
 
-  root.QRContextMenu = { MENU_PUMP, MENU_OPEN, MENU_ID: MENU_PUMP, sync, onClicked, pageCopy };
+  root.QRContextMenu = { MENU_PUMP, MENU_OPEN, MENU_ID: MENU_PUMP, sync, onClicked, pageCopy, pageScanSound };
 })(typeof self !== 'undefined' ? self : this);

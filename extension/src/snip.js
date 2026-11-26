@@ -144,6 +144,7 @@
     // center: where the "Copied to Clipboard" burst appears (viewport CSS px).
     async function finish(text, anchor, { fromChip = false, center = anchor } = {}) {
       const s = fromChip ? { ...settings, autoOpen: true } : settings;
+      QRFeedback.scanned(text, s);
       const leaving = QRActions.willOpen(text, s) || QRActions.pumpCopyOnly(text, s);
       const result = await QRActions.handle(text, s, {
         onCopied: async () => {
