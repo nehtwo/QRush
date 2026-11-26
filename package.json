@@ -1,8 +1,8 @@
 {
-  "name": "qroink",
-  "version": "1.5.0",
+  "name": "qrush",
+  "version": "1.6.0",
   "private": true,
-  "description": "QROINK: a fast, private browser extension that grabs the link from any QR code on your screen.",
+  "description": "QRush: a fast, private browser extension that grabs the link from any QR code on your screen.",
   "license": "MIT",
   "type": "commonjs",
   "scripts": {

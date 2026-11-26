@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="extension/icons/logo.svg" width="112" alt="QROINK logo: an orange cat in a soldier's helmet holding up a QR code">
+  <img src="extension/icons/logo.svg" width="112" alt="QRush logo: a QR code rushing forward with mint and coral swooshes">
 </p>
 
-<h1 align="center">QROINK</h1>
+<h1 align="center">QRush</h1>
 
 <p align="center">
   <b>Grab the link from any QR code on your screen, instantly. No phone needed.</b><br>
@@ -13,17 +13,17 @@
 
 ## What it does
 
-See a QR code on a web page, in a tweet, in a video, or in a photo? QROINK reads it right there in your browser.
+See a QR code on a web page, in a tweet, in a video, or in a photo? QRush reads it right there in your browser.
 
 - **Click it.** Press the shortcut (<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd>), then click any QR code on the page. Done.
 - **Right-click it.** Right-click a QR image → **Open QR code link**.
-- **Paste it.** Copied a QR image? Open QROINK and press <kbd>Ctrl</kbd>+<kbd>V</kbd>.
-- **pump.fun tools (optional).** For `pump.fun/coin/…` codes, QROINK can copy the contract address to your
+- **Paste it.** Copied a QR image? Open QRush and press <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+- **pump.fun tools (optional).** For `pump.fun/coin/…` codes, QRush can copy the contract address to your
   clipboard, with a short sound and a small "Copied to Clipboard" burst so you know it worked.
 
 ## ⚡ Built for speed
 
-QROINK was optimised end to end so that grabbing a QR code feels instant, with no slowdown to the pages you browse.
+QRush was optimised end to end so that grabbing a QR code feels instant, with no slowdown to the pages you browse.
 
 | | |
 |---|---|
@@ -32,20 +32,20 @@ QROINK was optimised end to end so that grabbing a QR code feels instant, with n
 | **~150 ms** | from your click to the link opening (just enough for the "copied" feedback to show) |
 | **0 ms** | spent on pages until you use it: no background scripts run on websites |
 | **0 network requests** | for normal use: everything happens on your device |
-| **~75 KB** | of QROINK's own code. No frameworks, no build step, no trackers |
+| **~75 KB** | of QRush's own code. No frameworks, no build step, no trackers |
 
 How it stays fast:
 
-- **A native-speed QR reader.** QROINK uses [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) compiled to
+- **A native-speed QR reader.** QRush uses [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) compiled to
   WebAssembly. In a benchmark against the pure-JavaScript reader it replaced (jsQR), it was **about 40× faster at
   finding every code on a screen** (3 ms instead of 127 ms on downscaled 2560×1440 screenshots), found **52 codes
   where jsQR found 22**, and never missed a code jsQR read. It also reads light-on-dark codes on dark-mode pages
   and codes sitting a few pixels from each other, which jsQR often missed.
-- **Off the page's main thread.** All decoding runs in QROINK's background worker, never on the web page, so the
-  page can't stutter while QROINK scans it.
+- **Off the page's main thread.** All decoding runs in QRush's background worker, never on the web page, so the
+  page can't stutter while QRush scans it.
 - **Scanning starts before the overlay is even up.** The worker begins looking for codes the moment the screenshot
   is taken, while the overlay is still opening.
-- **Click-to-decode.** Instead of making you draw a box, QROINK decodes the area right under your cursor, starting
+- **Click-to-decode.** Instead of making you draw a box, QRush decodes the area right under your cursor, starting
   small (fastest) and widening only if needed.
 - **Fast screenshots.** The tab is captured as a high-quality JPEG rather than PNG. On a photo-heavy 1080p page
   that's **17 ms instead of 66 ms** to encode and **1 MB instead of 4.5 MB** to pass around, and QR codes still
@@ -67,21 +67,21 @@ the page.*
 
 ## Installation
 
-QROINK is installed as an "unpacked" extension straight from this repository. It takes about a minute.
+QRush is installed as an "unpacked" extension straight from this repository. It takes about a minute.
 
 ### 1. Get the files
 
 Either:
 
 - Click the green **Code** button on this page → **Download ZIP**, then unzip it somewhere permanent (for example
-  `Documents\QROINK`), **or**
+  `Documents\QRush`), **or**
 - Clone it:
 
   ```bash
-  git clone https://github.com/nehtwo/QROINK.git
+  git clone https://github.com/nehtwo/QRush.git
   ```
 
-> ⚠️ Keep the folder where it is after installing. The browser loads QROINK from that folder, so deleting or moving
+> ⚠️ Keep the folder where it is after installing. The browser loads QRush from that folder, so deleting or moving
 > it removes the extension.
 
 ### 2. Load it in your browser
@@ -95,7 +95,7 @@ top-level folder.
 1. Go to `chrome://extensions`.
 2. Turn on **Developer mode** (top-right switch).
 3. Click **Load unpacked** and choose the `extension` folder.
-4. Click the puzzle-piece icon in the toolbar and pin **QROINK**.
+4. Click the puzzle-piece icon in the toolbar and pin **QRush**.
 </details>
 
 <details>
@@ -104,7 +104,7 @@ top-level folder.
 1. Go to `edge://extensions`.
 2. Turn on **Developer mode** (left sidebar or bottom-left switch).
 3. Click **Load unpacked** and choose the `extension` folder.
-4. Click the puzzle-piece icon in the toolbar and click the eye icon next to **QROINK** to show it.
+4. Click the puzzle-piece icon in the toolbar and click the eye icon next to **QRush** to show it.
 </details>
 
 <details>
@@ -113,7 +113,7 @@ top-level folder.
 1. Go to `brave://extensions`.
 2. Turn on **Developer mode** (top-right switch).
 3. Click **Load unpacked** and choose the `extension` folder.
-4. Pin **QROINK** from the puzzle-piece menu.
+4. Pin **QRush** from the puzzle-piece menu.
 </details>
 
 <details>
@@ -122,7 +122,7 @@ top-level folder.
 1. Go to `opera://extensions`.
 2. Turn on **Developer mode** (top-right switch).
 3. Click **Load unpacked** and choose the `extension` folder.
-4. Pin **QROINK** from the cube (extensions) icon in the toolbar.
+4. Pin **QRush** from the cube (extensions) icon in the toolbar.
 </details>
 
 <details>
@@ -140,7 +140,7 @@ Open the browser's extensions page (usually `chrome://extensions`), enable **Dev
 **Load unpacked** and choose the `extension` folder.
 </details>
 
-**Not supported:** Firefox and Safari. QROINK is a Chrome-style (Manifest V3) extension and hasn't been ported or
+**Not supported:** Firefox and Safari. QRush is a Chrome-style (Manifest V3) extension and hasn't been ported or
 tested there.
 
 > When you load an unpacked extension, some browsers show a "developer mode extensions" notice on start-up. That's
@@ -148,17 +148,17 @@ tested there.
 
 ### 3. Updating
 
-Download or `git pull` the new version into the same folder, then click the **reload ↻** icon on QROINK's card on
+Download or `git pull` the new version into the same folder, then click the **reload ↻** icon on QRush's card on
 the extensions page. Refresh any tabs you had open.
 
 ## How to use
 
 | Action | How |
 |---|---|
-| **Grab a QR from the page** | Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> (or click the icon → **Snip QR from this page**), then click the QR code. Codes QROINK spots are outlined in green; you can click them, or any code even before it lights up. |
+| **Grab a QR from the page** | Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> (or click the icon → **Snip QR from this page**), then click the QR code. Codes QRush spots are outlined in mint; you can click them, or any code even before it lights up. |
 | **Draw a box instead** | Click **Drag a box instead** in the snip bar, or make it the default in Settings. |
-| **Right-click** | Right-click a QR image → **QROINK** → **Open QR code link** or **Copy pump.fun contract address from QR**. |
-| **Paste** | Copy a QR image, click the QROINK icon, press <kbd>Ctrl</kbd>+<kbd>V</kbd> (or drop / choose an image file). |
+| **Right-click** | Right-click a QR image → **QRush** → **Open QR code link** or **Copy pump.fun contract address from QR**. |
+| **Paste** | Copy a QR image, click the QRush icon, press <kbd>Ctrl</kbd>+<kbd>V</kbd> (or drop / choose an image file). |
 | **Cancel** | <kbd>Esc</kbd> |
 
 Only normal web links (`http`/`https`) are ever opened. Anything else (plain text, Wi-Fi details, `javascript:`
@@ -166,52 +166,53 @@ links) is shown to you instead, with a Copy button.
 
 ## Settings
 
-Open them from the ⚙ in the popup.
+Open them from the ⚙ in the popup. Everything to do with pump.fun (copying addresses, its right-click item and the
+copy sound) is grouped in the collapsible **pump.fun** section.
 
 | Setting | Default | What it does |
 |---|---|---|
 | Grabbing a QR from the page | **Click a QR code** | Or **Drag a box around it** (manual snipping). |
-| Open web links automatically | On | When off, QROINK shows the link first and you click **Open**. |
+| Open web links automatically | On | When off, QRush shows the link first and you click **Open**. |
 | Right-click: Open QR code link | On | Adds **Open QR code link** to the image right-click menu. |
-| Copy pump.fun contract addresses | Off | For `https://pump.fun/coin/<address>` codes whose address ends in `pump`, copies the address. |
-| ↳ Copy only (don't open) | Off | Copy the address without opening the page. |
-| Right-click: Copy pump.fun contract address | On | Adds the pump.fun copy item to the image right-click menu. |
-| Copy sound | On, 60% | Plays a short sound when an address is copied. Choose your own sound (MP3/WAV/OGG, under 2 MB). |
+| pump.fun → Copy pump.fun contract addresses | Off | For `https://pump.fun/coin/<address>` codes whose address ends in `pump`, copies the address. |
+| pump.fun → Copy only (don't open) | Off | Copy the address without opening the page. |
+| pump.fun → Right-click: Copy pump.fun contract address | On | Adds the pump.fun copy item to the image right-click menu. |
+| pump.fun → Copy sound | On, 60% | Plays a short sound when an address is copied. Choose your own sound (MP3/WAV/OGG, under 2 MB). |
 | Keyboard shortcuts | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> | **Change shortcuts…** opens the browser's shortcut page. You can also add a shortcut that opens the popup. |
 
 ## Privacy
 
-**QROINK does not collect, store or send any personal data.** There are no analytics, no tracking, no accounts, no
+**QRush does not collect, store or send any personal data.** There are no analytics, no tracking, no accounts, no
 ads and no remote servers. Everything happens locally in your browser.
 
-- Screenshots are taken **only when you use QROINK**, are processed in memory, and are discarded when the snip
+- Screenshots are taken **only when you use QRush**, are processed in memory, and are discarded when the snip
   closes. They are never saved or uploaded.
-- The clipboard is only **written** to when a copy happens. QROINK never reads your clipboard in the background;
+- The clipboard is only **written** to when a copy happens. QRush never reads your clipboard in the background;
   the popup only sees an image when you paste one into it.
 - Settings (a few on/off switches, volume and snip mode) are saved with your browser's extension storage. If browser
   sync is on, your browser may sync those switches between your devices. Your custom sound (if any) stays on this
   device.
-- No code is downloaded from the internet; everything QROINK runs ships in this repository. The QR reader is
+- No code is downloaded from the internet; everything QRush runs ships in this repository. The QR reader is
   WebAssembly, which Chrome only lets an extension run if its manifest says so (`'wasm-unsafe-eval'`). That setting
-  covers QROINK's own extension pages, and MV3 extensions can only load code from their own files, so it can't be
+  covers QRush's own extension pages, and MV3 extensions can only load code from their own files, so it can't be
   used to run anything from a website.
 - One edge case: if a right-clicked image can't be read from the screen (for example, it's inside an embedded
-  frame), QROINK re-reads that same image from its address, using the browser's cached copy where possible, with no
+  frame), QRush re-reads that same image from its address, using the browser's cached copy where possible, with no
   cookies and no referrer. Nothing about you is sent.
 
 Full details: **[PRIVACY.md](PRIVACY.md)**.
 
 ### Permissions, and why
 
-| Permission | Why QROINK needs it |
+| Permission | Why QRush needs it |
 |---|---|
-| `activeTab` | Lets QROINK see the current tab **only after you click it, use its shortcut, or use its right-click menu**. No access to any site otherwise. |
-| `scripting` | To show the snip overlay and the "copied" feedback in that tab when you use QROINK. |
+| `activeTab` | Lets QRush see the current tab **only after you click it, use its shortcut, or use its right-click menu**. No access to any site otherwise. |
+| `scripting` | To show the snip overlay and the "copied" feedback in that tab when you use QRush. |
 | `storage` | To remember your settings and your custom sound. |
 | `clipboardWrite` | To copy a contract address or link when you ask it to. |
 | `contextMenus` | To add the right-click menu items. |
 
-QROINK requests **no** host permissions (no "read and change all your data on all websites"), no history,
+QRush requests **no** host permissions (no "read and change all your data on all websites"), no history,
 bookmarks, downloads or cookie access.
 
 ## Limitations
@@ -224,12 +225,12 @@ bookmarks, downloads or cookie access.
 
 ## Disclaimers
 
-- QROINK is an independent project. It is **not affiliated with, endorsed by, or sponsored by pump.fun**, Google,
+- QRush is an independent project. It is **not affiliated with, endorsed by, or sponsored by pump.fun**, Google,
   Microsoft, Brave, Opera or Vivaldi. Product names are used only to describe compatibility.
-- QROINK only reads QR codes and copies or opens what they contain. It does not trade, sign transactions, connect
+- QRush only reads QR codes and copies or opens what they contain. It does not trade, sign transactions, connect
   to wallets, or give financial advice.
 - **QR codes can point anywhere, including scams.** Always check a link or contract address before you trust it.
-  QROINK never opens anything other than ordinary web links, but it can't tell you whether a site or token is safe.
+  QRush never opens anything other than ordinary web links, but it can't tell you whether a site or token is safe.
 - Provided "as is", without warranty. See [LICENSE](LICENSE).
 
 ## Development
@@ -240,6 +241,7 @@ extension/           ← the extension (this is the folder you load in the brows
   background.js      service worker: screenshots, all QR decoding for snips, right-click menu, opening links
   popup.*            toolbar popup (paste + Snip button)
   options.*          settings page
+  theme.css          shared look: light neumorphism, mint and coral
   src/               shared code: QR logic, decoder wrapper, overlay, feedback, settings
   lib/zxing-*        QR decoder: zxing-wasm reader build (MIT + Apache-2.0)
   fonts/inter.woff2  UI font (SIL OFL 1.1)
@@ -251,15 +253,15 @@ tools/               dev server, browser test pages, icon renderer
 ```bash
 npm install          # dev-only tools for tests (not needed to use the extension)
 npm test             # run the unit tests
-node tools/serve.mjs # browser test pages at http://localhost:5178/harness/snip-test.html
+node tools/serve.mjs # browser test pages at http://localhost:5178/tools/harness/snip-test.html
 ```
 
 To regenerate the PNG icons from the SVGs, run the dev server and call `renderAll()` on
-`http://localhost:5178/harness/render-icons.html`.
+`http://localhost:5178/tools/harness/render-icons.html`.
 
 ## Credits & licences
 
-- QROINK is released under the **[MIT License](LICENSE)**.
+- QRush is released under the **[MIT License](LICENSE)**.
 - [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) (Apache License 2.0), compiled to WebAssembly by
   [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), decodes the QR codes.
 - [Inter](https://github.com/rsms/inter) by Rasmus Andersson (SIL Open Font License 1.1) is the UI font.

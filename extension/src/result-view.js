@@ -1,18 +1,20 @@
 // Builds the result card (used in the popup and inside the snip overlay's shadow DOM).
 (function (root) {
   const CSS = `
-    .qr-card { border: 1px solid #262c35; border-radius: 12px; padding: 10px 12px; background: #161a20;
-      color: #e8eaed; font: 13px/1.4 'QROINK Sans', Inter, system-ui, sans-serif; }
-    .qr-card .qr-label { font-size: 11px; color: #8b95a1; margin-bottom: 4px; text-transform: uppercase; letter-spacing: .06em; }
-    .qr-card .qr-text { word-break: break-all; font-family: ui-monospace, monospace; font-size: 12px; max-height: 90px; overflow: auto; }
-    .qr-card .qr-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .qr-card { border-radius: 16px; padding: 12px 14px; background: #e6ecf1; color: #22313d;
+      box-shadow: 6px 6px 14px #c3ccd5, -6px -6px 14px #ffffff; font: 13px/1.4 'QRush Sans', Inter, system-ui, sans-serif; }
+    .qr-card .qr-label { font-size: 11px; font-weight: 700; color: #0f7a62; margin-bottom: 6px; letter-spacing: .04em; text-transform: uppercase; }
+    .qr-card .qr-text { word-break: break-all; font-family: ui-monospace, monospace; font-size: 12px; max-height: 90px; overflow: auto;
+      background: #e6ecf1; border-radius: 10px; padding: 8px 10px; box-shadow: inset 2px 2px 5px #c3ccd5, inset -2px -2px 5px #ffffff; }
+    .qr-card .qr-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .qr-card .qr-row button { white-space: nowrap; }
-    .qr-card button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid #2f3742;
-      background: #0d1014; color: #e8eaed; padding: 5px 10px; }
-    .qr-card button:hover { border-color: #4a5462; }
-    .qr-card button.qr-go { background: #22c55e; color: #04210d; border: 0; font-weight: 700; }
-    .qr-card .qr-note { margin-top: 6px; font-size: 12px; }
-    .qr-card .qr-ok { color: #4ade80; } .qr-card .qr-err { color: #ff7b72; } .qr-card .qr-warn { color: #e3b341; }
+    .qr-card button { font: inherit; font-weight: 500; cursor: pointer; border: 0; border-radius: 10px; padding: 6px 12px;
+      background: #e6ecf1; color: #22313d; box-shadow: 3px 3px 7px #c3ccd5, -3px -3px 7px #ffffff; }
+    .qr-card button:active { box-shadow: inset 2px 2px 5px #c3ccd5, inset -2px -2px 5px #ffffff; }
+    .qr-card button.qr-go { background: #2ec4a0; color: #063b30; font-weight: 700; }
+    .qr-card button.qr-go:hover { background: #3fd0ad; }
+    .qr-card .qr-note { margin-top: 8px; font-size: 12px; font-weight: 500; }
+    .qr-card .qr-ok { color: #0f7a62; } .qr-card .qr-err { color: #c62f2f; } .qr-card .qr-warn { color: #a35a00; }
   `;
 
   function el(tag, cls, text) {

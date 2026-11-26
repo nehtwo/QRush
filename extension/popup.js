@@ -91,7 +91,7 @@ async function processBlob(blob) {
       await loadDecoder();
       [decoded] = await QRDecoder.read(pixels, 1);
     } catch {
-      return showError("The QR reader couldn't start. Try reloading QROINK.");
+      return showError("The QR reader couldn't start. Try reloading QRush.");
     }
   } catch {
     return showError("That file couldn't be read as an image.");

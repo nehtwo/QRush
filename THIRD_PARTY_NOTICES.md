@@ -1,6 +1,6 @@
 # Third-party notices
 
-QROINK's own code and artwork are MIT-licensed (see [LICENSE](LICENSE)). The extension also bundles the following
+QRush's own code and artwork are MIT-licensed (see [LICENSE](LICENSE)). The extension also bundles the following
 third-party components, each under its own licence. Their licence texts ship alongside them in the `extension`
 folder.
 
@@ -15,7 +15,7 @@ folder.
   into the `.wasm` file). Full texts: `extension/lib/zxing-LICENSE.txt`
 - **Also compiled into the `.wasm`:** [stb_image](https://github.com/nothings/stb) (public domain, or MIT, at the
   user's choice), used by the library to read image files; and the [Emscripten](https://emscripten.org) runtime and
-  system libraries (MIT; libc++ under Apache-2.0 with LLVM exception). QROINK doesn't modify any of them.
+  system libraries (MIT; libc++ under Apache-2.0 with LLVM exception). QRush doesn't modify any of them.
 
 ## Inter (variable, Latin subset)
 
@@ -25,7 +25,7 @@ folder.
 - **Source:** https://github.com/rsms/inter
 - **Licence:** SIL Open Font License 1.1. Full text: `extension/fonts/Inter-LICENSE.txt`
 
-The font file is used as-is; inside the extension it is registered under the CSS family name "QROINK Sans" so it
+The font file is used as-is; inside the extension it is registered under the CSS family name "QRush Sans" so it
 doesn't affect the fonts of the web pages you visit.
 
 ## Development-only tools (not shipped in the extension)
@@ -42,4 +42,4 @@ Used only by the tests and dev scripts, installed with `npm install`:
 ## Trademarks
 
 "pump.fun", "Chrome", "Edge", "Brave", "Opera" and "Vivaldi" are trademarks of their respective owners. They are
-mentioned only to describe what QROINK works with; QROINK is not affiliated with or endorsed by any of them.
+mentioned only to describe what QRush works with; QRush is not affiliated with or endorsed by any of them.

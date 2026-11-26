@@ -72,7 +72,7 @@ async function startSnip(tab, onCaptured = () => {}) {
 // The overlay holds a port open while it's showing: closing it frees the screenshot, and
 // its pings keep this worker (and so the screenshot) alive while the user looks around.
 chrome.runtime.onConnect.addListener((port) => {
-  if (port.name !== 'qroink-snip' || !port.sender || !port.sender.tab) return;
+  if (port.name !== 'qrush-snip' || !port.sender || !port.sender.tab) return;
   const tabId = port.sender.tab.id;
   let id = null;
   port.onMessage.addListener((m) => { if (m && m.snipId) id = m.snipId; });

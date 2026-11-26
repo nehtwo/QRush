@@ -1,28 +1,28 @@
-# QROINK Privacy Policy
+# QRush Privacy Policy
 
 _Last updated: 26 November 2026_
 
-QROINK is a browser extension that reads QR codes. **It does not collect, sell, share or transmit any personal
+QRush is a browser extension that reads QR codes. **It does not collect, sell, share or transmit any personal
 data.** It has no analytics, no tracking, no advertising, no user accounts and no servers of its own.
 
-## What QROINK handles, and what happens to it
+## What QRush handles, and what happens to it
 
 | Data | When | Where it goes |
 |---|---|---|
-| **Screenshot of the current tab** | Only when you press the QROINK shortcut, click **Snip**, or use a QROINK right-click item. | Processed in memory on your device, by QROINK's own background worker, to find QR codes. Kept in memory only while the snip overlay is open, then discarded. Never saved to disk, never uploaded. |
+| **Screenshot of the current tab** | Only when you press the QRush shortcut, click **Snip**, or use a QRush right-click item. | Processed in memory on your device, by QRush's own background worker, to find QR codes. Kept in memory only while the snip overlay is open, then discarded. Never saved to disk, never uploaded. |
 | **QR code contents** (links, text) | When a code is decoded. | Shown to you, opened in a new tab if it's a web link and you asked for that, or copied to your clipboard if you asked for that. Not stored or logged. |
 | **Images you paste or drop into the popup** | Only when you paste or drop one. | Decoded in memory, then discarded. |
-| **Clipboard** | Only **written** to, when a copy happens (a pump.fun contract address, or when you click Copy). | Your clipboard. QROINK never reads your clipboard in the background; the popup only receives an image when you paste one into it yourself. |
+| **Clipboard** | Only **written** to, when a copy happens (a pump.fun contract address, or when you click Copy). | Your clipboard. QRush never reads your clipboard in the background; the popup only receives an image when you paste one into it yourself. |
 | **Settings** (on/off switches, volume, snip mode) | When you change them. | Saved in the browser's extension storage (`chrome.storage.sync`). If you have browser sync turned on, your browser may sync these switches to your other devices through your browser account. They contain no personal information. |
-| **Custom copy sound** (optional) | Only if you choose a sound file in Settings. | Saved on this device only (`chrome.storage.local`). Never uploaded. Removed when you click "Use built-in sound" or uninstall QROINK. |
+| **Custom copy sound** (optional) | Only if you choose a sound file in Settings. | Saved on this device only (`chrome.storage.local`). Never uploaded. Removed when you click "Use built-in sound" or uninstall QRush. |
 
 ## Network activity
 
-In normal use QROINK makes **no network requests**. All of its code, the QR decoder and the font are bundled with
+In normal use QRush makes **no network requests**. All of its code, the QR decoder and the font are bundled with
 the extension; nothing is downloaded or executed from the internet. (The QR decoder is WebAssembly. Its library would
-normally fetch that file from a public CDN; QROINK always loads its own bundled copy instead.)
+normally fetch that file from a public CDN; QRush always loads its own bundled copy instead.)
 
-The single exception: if you use a right-click item on an image that QROINK can't read from the screen (for example,
+The single exception: if you use a right-click item on an image that QRush can't read from the screen (for example,
 an image inside an embedded frame), it re-reads **that same image** from the address the page already loaded it
 from. It uses the browser's cached copy when possible, and sends no cookies, no referrer and no information about
 you. Opening a QR link (when you ask for it) is an ordinary new tab, just like clicking a link.
@@ -31,22 +31,22 @@ you. Opening a QR link (when you ask for it) is an ordinary new tab, just like c
 
 | Permission | Why |
 |---|---|
-| `activeTab` | Temporary access to the current tab, granted only when you click QROINK, use its shortcut or its right-click menu. |
+| `activeTab` | Temporary access to the current tab, granted only when you click QRush, use its shortcut or its right-click menu. |
 | `scripting` | To show the snip overlay and "copied" feedback in that tab. |
 | `storage` | To remember your settings and optional custom sound. |
 | `clipboardWrite` | To copy an address or link when you ask it to. |
-| `contextMenus` | To add QROINK's right-click menu items. |
+| `contextMenus` | To add QRush's right-click menu items. |
 
-QROINK does **not** request access to all websites, your browsing history, bookmarks, downloads, cookies, passwords
+QRush does **not** request access to all websites, your browsing history, bookmarks, downloads, cookies, passwords
 or any other data.
 
 ## Children
 
-QROINK does not knowingly collect any information from anyone, including children.
+QRush does not knowingly collect any information from anyone, including children.
 
 ## Removing your data
 
-Uninstalling QROINK from your browser's extensions page deletes its settings and custom sound.
+Uninstalling QRush from your browser's extensions page deletes its settings and custom sound.
 
 ## Changes
 

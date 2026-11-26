@@ -1,23 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Simplified QROINK logo for 16/32 px: big helmeted cat face, a tail tip, and a QR. -->
-  <rect x="0.5" y="0.5" width="31" height="31" rx="6.5" fill="#161a20" stroke="#3a4350"/>
-  <!-- tail tip curling up on the left -->
-  <path d="M4 30 C1.5 27 1.8 23.5 4 22" stroke="#d98d43" stroke-width="2.6" stroke-linecap="round" fill="none"/>
-  <!-- face -->
-  <ellipse cx="15" cy="17" rx="12" ry="9.5" fill="#e59d52"/>
-  <!-- eyes -->
-  <circle cx="10.6" cy="18" r="2.8" fill="#1b140f"/>
-  <circle cx="19.4" cy="18" r="2.8" fill="#1b140f"/>
-  <circle cx="11.5" cy="17" r=".95" fill="#fff"/>
-  <circle cx="20.3" cy="17" r=".95" fill="#fff"/>
-  <path d="M13.9 21.6 H16.1 L15 22.9 Z" fill="#e58e8e"/>
-  <!-- helmet -->
-  <path d="M1.8 14.5 C1.8 6 7.5 1.8 15 1.8 C22.5 1.8 28.2 6 28.2 14.5 C20 16 10 16 1.8 14.5 Z" fill="#5d646d"/>
-  <path d="M1.8 14.5 C10 16 20 16 28.2 14.5" stroke="#2a2e33" stroke-width="1" fill="none"/>
-  <!-- QR -->
-  <rect x="19.6" y="19.6" width="11" height="11" rx="2" fill="#fff" stroke="#22c55e" stroke-width="1.4"/>
-  <rect x="21.2" y="21.2" width="3.2" height="3.2" fill="#0b0e12"/>
-  <rect x="25.8" y="21.2" width="3.2" height="3.2" fill="#0b0e12"/>
-  <rect x="21.2" y="25.8" width="3.2" height="3.2" fill="#0b0e12"/>
-  <rect x="25.8" y="25.8" width="1.6" height="1.6" fill="#0b0e12"/>
+  <!-- Simplified QRush logo for 16/32 px: a white QR glyph leaning forward on a mint tile, with coral speed lines. -->
+  <rect width="32" height="32" rx="8" fill="#2ec4a0"/>
+  <path d="M3 11.5 H9.5 M1.5 16.5 H8.5 M3.5 21.5 H9.5" stroke="#ff7a6b" stroke-width="2.6" stroke-linecap="round"/>
+  <g transform="translate(3.2 0) skewX(-10)">
+    <rect x="11" y="6" width="19" height="19" rx="3.5" fill="#ffffff"/>
+    <g fill="#22313d">
+      <rect x="13" y="8" width="6" height="6" rx="1.2"/>
+      <rect x="22" y="8" width="6" height="6" rx="1.2"/>
+      <rect x="13" y="17" width="6" height="6" rx="1.2"/>
+      <rect x="22" y="17" width="2.6" height="2.6"/>
+      <rect x="25.4" y="20.4" width="2.6" height="2.6"/>
+    </g>
+    <g fill="#ffffff"><rect x="15" y="10" width="2" height="2"/><rect x="24" y="10" width="2" height="2"/><rect x="15" y="19" width="2" height="2"/></g>
+  </g>
 </svg>

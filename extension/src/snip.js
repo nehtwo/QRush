@@ -12,29 +12,32 @@
   const OVERLAY_CSS = `
     :host { all: initial; }
     .root { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2147483647; cursor: crosshair;
-      user-select: none; font: 13px/1.4 'QROINK Sans', Inter, system-ui, sans-serif; overflow: hidden; }
+      user-select: none; font: 13px/1.4 'QRush Sans', Inter, system-ui, sans-serif; overflow: hidden; }
     .root.mode-click { cursor: pointer; }
-    .bar button.mode { border-color: #22c55e; color: #4ade80; }
+    .bar button.mode { background: #2ec4a0; color: #063b30; font-weight: 700; }
     .shot { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
-    .dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
-    .sel { position: absolute; border: 2px dashed #22c55e; box-shadow: 0 0 0 99999px rgba(0,0,0,.45); display: none; }
-    .brand { font-weight: 800; letter-spacing: .08em; color: #22c55e; }
+    .dim { position: absolute; inset: 0; background: rgba(34,49,61,.42); }
+    .sel { position: absolute; border: 2px dashed #2ec4a0; border-radius: 4px; box-shadow: 0 0 0 99999px rgba(34,49,61,.42); display: none; }
+    .brand { font-weight: 800; color: #22313d; }
+    .brand span { color: #c2412f; }
     .root.selecting .dim, .root.selecting .hit, .root.selecting .chip { display: none; }
     .bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
-      background: #0d1014; color: #e8eaed; padding: 8px 12px; border-radius: 12px; border: 1px solid #262c35;
-      box-shadow: 0 6px 24px rgba(0,0,0,.35); cursor: default; white-space: nowrap; }
-    .bar button { font: inherit; cursor: pointer; border: 1px solid #2f3742; background: #161a20; color: #e8eaed;
-      border-radius: 8px; padding: 3px 9px; }
-    .hit { position: absolute; border: 3px solid #22c55e; border-radius: 6px; box-shadow: 0 0 0 4px rgba(34,197,94,.25);
+      background: #e6ecf1; color: #22313d; padding: 8px 10px 8px 16px; border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(20,40,55,.28), inset 1px 1px 0 #ffffff; cursor: default; white-space: nowrap; }
+    .bar button { font: inherit; font-weight: 500; cursor: pointer; border: 0; background: #e6ecf1; color: #22313d;
+      border-radius: 10px; padding: 5px 11px; box-shadow: 3px 3px 7px #c3ccd5, -3px -3px 7px #ffffff; }
+    .bar button:active { box-shadow: inset 2px 2px 5px #c3ccd5, inset -2px -2px 5px #ffffff; }
+    .hit { position: absolute; border: 3px solid #2ec4a0; border-radius: 8px; box-shadow: 0 0 0 4px rgba(46,196,160,.3), 0 0 0 7px rgba(255,255,255,.35);
       cursor: pointer; transition: background .12s, box-shadow .12s; }
-    .hit:hover { background: rgba(34,197,94,.18); box-shadow: 0 0 0 7px rgba(34,197,94,.4); }
+    .hit:hover { background: rgba(46,196,160,.18); box-shadow: 0 0 0 7px rgba(46,196,160,.45), 0 0 0 10px rgba(255,255,255,.4); }
     .chip { position: absolute; transform: translate(-50%, 8px); display: flex; flex-direction: column; gap: 4px;
       align-items: center; cursor: default; }
     .chip button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 999px; padding: 7px 14px;
-      background: #22c55e; color: #05250f; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
-    .chip small { background: #1b1d21; color: #e6e8eb; padding: 2px 8px; border-radius: 6px; max-width: 280px;
+      background: #2ec4a0; color: #063b30; box-shadow: 0 6px 20px rgba(20,40,55,.3); }
+    .chip small { background: #e6ecf1; color: #22313d; padding: 3px 9px; border-radius: 8px; box-shadow: 0 4px 12px rgba(20,40,55,.22); max-width: 280px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .panel { position: absolute; width: 320px; cursor: default; box-shadow: 0 10px 30px rgba(0,0,0,.4); border-radius: 10px; }
+    .panel { position: absolute; width: 320px; cursor: default; box-shadow: 0 12px 34px rgba(20,40,55,.32); border-radius: 16px; }
+    .panel .qr-card { box-shadow: none; } /* no light-side highlight on top of the page */
   `;
 
   function el(tag, cls, text) {
@@ -67,7 +70,7 @@
     // Connection to the service worker for this snip; closing it frees the screenshot there.
     let port = null, keepalive = 0;
     try {
-      port = chrome.runtime.connect({ name: 'qroink-snip' });
+      port = chrome.runtime.connect({ name: 'qrush-snip' });
       port.postMessage({ snipId });
       keepalive = setInterval(() => { try { port.postMessage({ snipId }); } catch { clearInterval(keepalive); } }, KEEPALIVE_MS);
     } catch { /* extension reloaded: decoding falls back to sending pixels */ }
@@ -87,7 +90,9 @@
     const status = el('span', '', '');
     const modeBtn = el('button', 'mode', '');
     const cancel = el('button', '', 'Cancel (Esc)');
-    bar.append(el('span', 'brand', 'QROINK'), status, modeBtn, cancel);
+    const brand = el('span', 'brand', 'QR');
+    brand.append(el('span', '', 'ush'));
+    bar.append(brand, status, modeBtn, cancel);
 
     // 'click': click on a QR code to grab it (default). 'drag': draw a box around it.
     let mode = settings.snipMode === 'drag' ? 'drag' : 'click';
@@ -134,7 +139,7 @@
     cancel.addEventListener('click', close);
 
     // After a decode: run the actions, then close or show the result card.
-    // fromChip: the user clicked a detected code (its button or green square), which means
+    // fromChip: the user clicked a detected code (its button or mint square), which means
     //   "open it" regardless of autoOpen.
     // center: where the "Copied to Clipboard" burst appears (viewport CSS px).
     async function finish(text, anchor, { fromChip = false, center = anchor } = {}) {
@@ -241,7 +246,7 @@
       finish(hit.text, { x: x0, y: y1 + 8 }, { fromChip: true, center: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } });
     }
     root.addEventListener('click', (e) => {
-      // Only clicks on the screenshot itself (not the bar, a green square, a chip or a panel).
+      // Only clicks on the screenshot itself (not the bar, a mint square, a chip or a panel).
       if (mode !== 'click' || e.button !== 0 || (e.target !== shot && e.target !== dim && e.target !== root)) return;
       root.querySelectorAll('.panel').forEach((n) => n.remove());
       grabAt(e.clientX, e.clientY);
@@ -262,7 +267,7 @@
       const btn = el('button', '', label0);
       const label = el('small', '', info.kind === 'web' ? new URL(info.url).host : code.text);
       chip.append(btn, label);
-      // The button and the green square itself both act on the code.
+      // The button and the mint square itself both act on the code.
       const act = () => finish(code.text, { x: x0, y: y1 + 8 },
         { fromChip: true, center: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } });
       for (const target of [chip, hit]) target.addEventListener('mousedown', (e) => e.stopPropagation());

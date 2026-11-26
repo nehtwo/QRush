@@ -87,13 +87,13 @@
     :host { all: initial; }
     .fx { position: fixed; width: 0; height: 0; z-index: 2147483647; pointer-events: none; }
     .ring { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
-      border: 3px solid #22c55e; animation: ring .5s cubic-bezier(.2,.8,.3,1) forwards; }
+      border: 3px solid #2ec4a0; animation: ring .5s cubic-bezier(.2,.8,.3,1) forwards; }
     .flash { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%;
-      background: radial-gradient(circle, #fff 0%, #bbf7d0 45%, rgba(34,197,94,0) 72%); animation: flash .35s ease-out forwards; }
-    .ray { position: absolute; left: -2px; top: -2px; width: 4px; height: 12px; border-radius: 2px; background: #22c55e;
+      background: radial-gradient(circle, #fff 0%, #c9f1e6 45%, rgba(46,196,160,0) 72%); animation: flash .35s ease-out forwards; }
+    .ray { position: absolute; left: -2px; top: -2px; width: 4px; height: 12px; border-radius: 2px; background: var(--c, #2ec4a0);
       transform-origin: 2px 2px; animation: ray .45s cubic-bezier(.2,.8,.3,1) forwards; }
-    .label { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1 'QROINK Sans', Inter, system-ui, sans-serif;
-      color: #fff; background: #15803d; padding: 6px 10px; border-radius: 999px; box-shadow: 0 6px 18px rgba(0,0,0,.3);
+    .label { position: absolute; left: 0; top: 0; white-space: nowrap; font: 600 12px/1 'QRush Sans', Inter, system-ui, sans-serif;
+      color: #063b30; background: #2ec4a0; padding: 7px 12px; border-radius: 999px; box-shadow: 0 6px 18px rgba(20,40,55,.28);
       animation: label 1.25s cubic-bezier(.2,.8,.3,1) forwards; }
     @keyframes ring { from { transform: scale(.2); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
     @keyframes flash { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
@@ -139,6 +139,7 @@
       const ray = document.createElement('div');
       ray.className = 'ray';
       ray.style.setProperty('--a', i * 45 + 22 + 'deg');
+      if (i % 2) ray.style.setProperty('--c', '#ff7a6b'); // alternate mint and coral rays
       fx.append(ray);
     }
     const label = document.createElement('div');
@@ -157,9 +158,9 @@
 
   const TOAST_CSS = `
     .toast { position: fixed; z-index: 2147483647; bottom: 24px; left: 50%; transform: translateX(-50%);
-      background: #1b1d21; color: #e6e8eb; padding: 10px 14px; border-radius: 10px;
-      font: 13px/1.4 'QROINK Sans', Inter, system-ui, sans-serif; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
-    .toast.err { color: #ffb4ab; }
+      background: #e6ecf1; color: #22313d; padding: 10px 16px; border-radius: 14px;
+      font: 13px/1.4 'QRush Sans', Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(20,40,55,.28), inset 1px 1px 0 #fff; }
+    .toast.err { color: #c62f2f; }
   `;
 
   function toast(message, ok = true) {

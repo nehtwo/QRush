@@ -2,6 +2,13 @@ const saved = document.getElementById('saved');
 const $ = (id) => document.getElementById(id);
 let timer;
 
+// The pump.fun section starts closed; remember if the user opens it (a page convenience only).
+const pumpSection = $('pumpSection');
+try { pumpSection.open = localStorage.getItem('pumpSectionOpen') === '1'; } catch { /* storage blocked */ }
+pumpSection.addEventListener('toggle', () => {
+  try { localStorage.setItem('pumpSectionOpen', pumpSection.open ? '1' : '0'); } catch { /* storage blocked */ }
+});
+
 function flashSaved() {
   saved.textContent = 'Saved ✓';
   clearTimeout(timer);

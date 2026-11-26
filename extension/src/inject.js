@@ -4,7 +4,7 @@
 // happens in the service worker.
 (function (root) {
   const VERSION = chrome.runtime.getManifest().version;
-  const FONT_FAMILY = 'QROINK Sans';
+  const FONT_FAMILY = 'QRush Sans';
 
   const BUNDLES = {
     snip: ['src/qr-core.js', 'src/settings.js', 'src/actions.js', 'src/feedback.js',
@@ -31,8 +31,8 @@
 
   // Injected: registers the font for our overlay/burst only (unique family name, so the page's own text is unaffected).
   function installFont(family, b64) {
-    if (!b64 || window.__qroinkFont) return;
-    window.__qroinkFont = true;
+    if (!b64 || window.__qrushFont) return;
+    window.__qrushFont = true;
     const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(b64) : Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
     const face = new FontFace(family, bytes.buffer, { weight: '100 900' });
     document.fonts.add(face);
@@ -40,7 +40,7 @@
   }
 
   async function ensure(target, bundle) {
-    const flag = '__qroink_' + bundle;
+    const flag = '__qrush_' + bundle;
     const font = fontData();
     const [{ result: loaded } = {}] = await chrome.scripting.executeScript({
       target, args: [flag, VERSION], func: (f, v) => window[f] === v,

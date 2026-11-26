@@ -1,0 +1,68 @@
+/* QRush theme: light neumorphism, mint and coral. Shared by the popup and the settings page.
+   Light only, by design: the soft raised/pressed shadows need a light base. */
+@font-face { font-family: 'QRush Sans'; src: url('fonts/inter.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+:root {
+  --bg: #e6ecf1;          /* the one surface everything is "moulded" from */
+  --hi: #ffffff;          /* light shadow (top-left) */
+  --lo: #c3ccd5;          /* dark shadow (bottom-right) */
+  --ink: #22313d;         /* text */
+  --muted: #5f6f7d;       /* supporting text (4.6:1 on --bg) */
+  --line: #d3dbe2;
+  --well: #dde4ea;
+  --mint: #2ec4a0;        /* main actions, "on" switches */
+  --mint-hover: #3fd0ad;
+  --mint-ink: #063b30;    /* text on mint */
+  --mint-text: #0f7a62;   /* mint as text on --bg */
+  --coral: #ff7a6b;       /* highlights */
+  --coral-text: #c2412f;  /* coral as text on --bg */
+  --coral-soft: #ffe1dc;
+  --err: #c62f2f;
+  --raised: 6px 6px 14px var(--lo), -6px -6px 14px var(--hi);
+  --raised-sm: 3px 3px 7px var(--lo), -3px -3px 7px var(--hi);
+  --pressed: inset 4px 4px 9px var(--lo), inset -4px -4px 9px var(--hi);
+  --pressed-sm: inset 2px 2px 5px var(--lo), inset -2px -2px 5px var(--hi);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'QRush Sans', Inter, system-ui, sans-serif; }
+a, .link { color: var(--coral-text); }
+
+.raised { background: var(--bg); box-shadow: var(--raised); }
+.pressed { background: var(--bg); box-shadow: var(--pressed); }
+
+button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; padding: 8px 14px; color: var(--ink);
+  background: var(--bg); box-shadow: var(--raised-sm); transition: box-shadow .12s, background .12s, transform .06s; }
+button:hover { color: #000; }
+button:active { box-shadow: var(--pressed-sm); }
+button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+button.primary { background: var(--mint); color: var(--mint-ink); font-weight: 700; }
+button.primary:hover { background: var(--mint-hover); color: var(--mint-ink); }
+button.primary:active { box-shadow: inset 3px 3px 7px #229c7f, inset -3px -3px 7px #4fe0bd; }
+button.secondary { font-weight: 500; padding: 7px 13px; }
+
+.tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--mint-ink); background: #c9f1e6;
+  border-radius: 999px; padding: 2px 8px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.tag.coral { color: #8a2a1e; background: var(--coral-soft); margin-left: 0; }
+kbd { font: 12px ui-monospace, monospace; background: var(--bg); box-shadow: var(--raised-sm); border-radius: 7px;
+  padding: 3px 8px; color: var(--ink); }
+
+/* Switches (checkboxes) and soft radios. */
+input[type=checkbox], input[type=radio] { appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+  background: var(--bg); box-shadow: var(--pressed-sm); position: relative; transition: background .15s; }
+input[type=checkbox] { width: 40px; height: 22px; border-radius: 999px; }
+input[type=checkbox]::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+  border-radius: 50%; background: #f7f9fb; box-shadow: 1px 1px 3px #a9b4be; transition: left .15s; }
+input[type=checkbox]:checked { background: var(--mint); box-shadow: inset 2px 2px 4px #22a083; }
+input[type=checkbox]:checked::after { left: 21px; background: #fff; }
+input[type=radio] { width: 22px; height: 22px; border-radius: 50%; }
+input[type=radio]:checked::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: var(--mint);
+  box-shadow: 0 0 0 2px #fff; }
+input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+input:disabled { cursor: default; }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 10px; border-radius: 999px; background: var(--bg);
+  box-shadow: var(--pressed-sm); cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--mint); box-shadow: 2px 2px 5px var(--lo), -2px -2px 5px var(--hi); }
+input[type=range]:disabled { cursor: default; }
+input[type=range]:disabled::-webkit-slider-thumb { background: #b8c3cc; }
+input[type=range]:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
