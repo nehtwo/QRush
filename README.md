@@ -42,6 +42,7 @@ Firefox and Safari aren't supported.
 | | |
 |---|---|
 | Snip | Alt+Shift+Q (or the Snip button in the popup), then click a code. Detected codes get outlined. |
+| Link menu | The button under a detected link has Open link, Copy link, Share and Cancel. Share lets you copy or save the QR image, or post the link to X, WhatsApp, Telegram, Facebook, Reddit, LinkedIn or email |
 | Drag mode | Use "Drag a box instead" in the snip bar, or set it as default in settings |
 | Right-click | Right-click a QR image → QRush → Open QR code link / Copy pump.fun contract address |
 | Paste | Copy a QR image, open the popup, Ctrl+V |

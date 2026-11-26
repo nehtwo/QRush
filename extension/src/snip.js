@@ -36,6 +36,16 @@
       background: #2ec4a0; color: #063b30; box-shadow: 0 6px 20px rgba(20,40,55,.3); }
     .chip small { background: #e6ecf1; color: #22313d; padding: 3px 9px; border-radius: 8px; box-shadow: 0 4px 12px rgba(20,40,55,.22); max-width: 280px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip .menu { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; flex-direction: column; gap: 2px; min-width: 150px; padding: 6px; background: #e6ecf1; border-radius: 14px;
+      box-shadow: 0 12px 30px rgba(20,40,55,.32), inset 1px 1px 0 #ffffff; }
+    .chip.open { z-index: 10; } /* above codes and chips added after it */
+    .chip .menu.up { top: auto; bottom: calc(100% + 6px); }
+    .chip .menu button { font: inherit; font-weight: 500; text-align: left; padding: 8px 12px; border-radius: 9px;
+      background: transparent; color: #22313d; box-shadow: none; outline: none; }
+    .chip .menu button:hover, .chip .menu button:focus-visible { background: #d6dfe6; }
+    .chip .menu button.go { color: #0f7a62; font-weight: 700; }
+    .chip .menu button.cancel { color: #5f6f7d; }
     .panel { position: absolute; width: 320px; cursor: default; box-shadow: 0 12px 34px rgba(20,40,55,.32); border-radius: 16px; }
     .panel .qr-card { box-shadow: none; } /* no light-side highlight on top of the page */
   `;
@@ -80,7 +90,7 @@
     const shadow = host.attachShadow({ mode: 'closed' });
     // Constructed stylesheet: not subject to the page's style-src CSP like a <style> tag could be.
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync(OVERLAY_CSS + QRResultView.CSS);
+    sheet.replaceSync(OVERLAY_CSS + QRResultView.CSS + QRShare.CSS);
     shadow.adoptedStyleSheets = [sheet];
     const root = el('div', 'root');
     const shot = el('canvas', 'shot'); // frozen screenshot, also used for pixel reads
@@ -132,7 +142,16 @@
       delete window.__qrSnapClose;
     }
     window.__qrSnapClose = close;
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
+    // Esc closes an open chip menu or share panel first, then the overlay.
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (closeMenu()) return;
+      const sharePanel = root.querySelector('.panel.share');
+      if (sharePanel) return sharePanel.remove();
+      close();
+    };
     const blockScroll = (e) => e.preventDefault();
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('wheel', blockScroll, { capture: true, passive: false });
@@ -249,6 +268,7 @@
     root.addEventListener('click', (e) => {
       // Only clicks on the screenshot itself (not the bar, a mint square, a chip or a panel).
       if (mode !== 'click' || e.button !== 0 || (e.target !== shot && e.target !== dim && e.target !== root)) return;
+      if (closeMenu()) return; // a click outside an open menu only closes it
       root.querySelectorAll('.panel').forEach((n) => n.remove());
       grabAt(e.clientX, e.clientY);
     });
@@ -268,20 +288,77 @@
       const btn = el('button', '', label0);
       const label = el('small', '', info.kind === 'web' ? new URL(info.url).host : code.text);
       chip.append(btn, label);
-      // The button and the mint square itself both act on the code.
-      const act = () => finish(code.text, { x: x0, y: y1 + 8 },
-        { fromChip: true, center: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 } });
+      // The mint square acts on the code right away; for links the button opens a menu
+      // (open, copy link, share, cancel). Other codes' button just shows the contents.
+      const center = { x: (x0 + x1) / 2, y: (y0 + y1) / 2 };
+      const act = () => { closeMenu(); finish(code.text, { x: x0, y: y1 + 8 }, { fromChip: true, center }); };
       for (const target of [chip, hit]) target.addEventListener('mousedown', (e) => e.stopPropagation());
-      btn.addEventListener('click', act);
+      if (info.kind === 'web') {
+        const box = { x0: x0 * toCss, y0: y0 * toCss, x1: x1 * toCss, y1: y1 * toCss };
+        btn.addEventListener('click', () => toggleMenu(chip, [
+          [label0, 'go', act],
+          ['Copy link', '', () => copyLink(info.url, center)],
+          ['Share', '', () => openShare(info.url, box, { x: x0, y: y1 + 8 })],
+          ['Cancel', 'cancel', () => {}],
+        ]));
+      } else {
+        btn.addEventListener('click', act);
+      }
       hit.addEventListener('click', act);
       hit.title = label0;
       root.append(hit, chip);
+    }
+
+    // --- Chip menu ---
+    let menu = null;
+    function closeMenu() {
+      if (!menu) return false;
+      if (menu.parentNode) menu.parentNode.classList.remove('open');
+      menu.remove();
+      menu = null;
+      return true;
+    }
+    // items: [label, className, onPick]
+    function toggleMenu(chip, items) {
+      const wasHere = menu && menu.parentNode === chip;
+      closeMenu();
+      if (wasHere) return;
+      root.querySelectorAll('.panel').forEach((n) => n.remove());
+      menu = el('div', 'menu');
+      for (const [label, cls, onPick] of items) {
+        const b = el('button', cls, label);
+        b.addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); onPick(); });
+        menu.appendChild(b);
+      }
+      chip.appendChild(menu);
+      chip.classList.add('open');
+      if (menu.getBoundingClientRect().bottom > window.innerHeight - 8) menu.classList.add('up');
+      menu.firstChild.focus();
+    }
+
+    async function copyLink(url, center) {
+      const ok = await QRActions.copyText(url);
+      if (!ok) return showMessage("Couldn't copy the link on this page.", center.x - 160, center.y);
+      QRFeedback.playSound({ kind: 'scan' });
+      close(); // the burst then plays on the page itself
+      QRFeedback.showImpact(center.x, center.y, 'Link copied');
+    }
+
+    function openShare(url, box, anchor) {
+      root.querySelectorAll('.panel').forEach((n) => n.remove());
+      const panel = el('div', 'panel share');
+      panel.addEventListener('mousedown', (e) => e.stopPropagation());
+      root.appendChild(panel);
+      QRShare.render(panel, { url, image: QRShare.cropImage(canvas, box), onDone: close });
+      panel.style.left = Math.min(Math.max(8, anchor.x), window.innerWidth - 328) + 'px';
+      panel.style.top = Math.min(Math.max(8, anchor.y), window.innerHeight - panel.offsetHeight - 8) + 'px';
     }
 
     // --- Drag mode: manual box selection ---
     let start = null;
     root.addEventListener('mousedown', (e) => {
       if (mode !== 'drag' || e.button !== 0 || bar.contains(e.composedPath()[0])) return;
+      if (closeMenu()) return; // a click outside an open menu only closes it
       e.preventDefault();
       status.textContent = 'Release to scan the selection';
       root.querySelectorAll('.panel').forEach((n) => n.remove());
