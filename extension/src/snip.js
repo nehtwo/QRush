@@ -4,7 +4,7 @@
 // WebAssembly decoder): it auto-detects codes as soon as the screenshot is taken, and
 // this overlay sends it clicks and drags. All coordinates sent are screenshot pixels.
 (function () {
-  const OPEN_DELAY_MS = 150;     // after a copy, a beat for the burst before the new tab takes focus
+  const OPEN_DELAY_MS = 150;     // after a copy, a beat for the burst before the new tab takes focus (can be turned off)
   const KEEPALIVE_MS = 20000;    // pings keep the service worker (and the screenshot it holds) alive
 
   // Sized to innerWidth/innerHeight (100vw/100vh include the scrollbar, like the
@@ -149,7 +149,7 @@
         onCopied: async () => {
           if (leaving) close(); // the burst then plays on the page itself
           QRFeedback.celebrate(center.x, center.y);
-          if (QRActions.willOpen(text, s)) await new Promise((r) => setTimeout(r, OPEN_DELAY_MS));
+          await QRActions.pauseBeforeOpen(text, s, OPEN_DELAY_MS);
         },
       });
       if (result.opened || (result.copied && QRActions.pumpCopyOnly(text, s))) return close();

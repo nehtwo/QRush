@@ -79,3 +79,13 @@ test('pumpNoOpen without pumpCopy has no effect (link opens, nothing copied)', a
   assert.equal(r.opened, true);
   assert.deepEqual(copied, []);
 });
+
+test('pauseBeforeOpen waits only when a link will open and the feedback pause is on', async () => {
+  const time = async (text, s) => { const t = performance.now(); await QRActions.pauseBeforeOpen(text, s, 120); return performance.now() - t; };
+  const on = { ...base, pumpCopy: true, copyFeedbackDelay: true };
+  assert.ok(await time(PUMP, on) >= 100, 'pauses before opening');
+  assert.ok(await time(PUMP, { ...on, copyFeedbackDelay: false }) < 30, 'setting off: opens straight away');
+  assert.ok(await time(PUMP, { ...on, pumpNoOpen: true }) < 30, 'copy only: nothing opens, no pause');
+  assert.ok(await time(PUMP, { ...on, autoOpen: false }) < 30, 'autoOpen off: nothing opens, no pause');
+  assert.ok(await time(PUMP, { autoOpen: true, pumpCopy: true }) >= 100, 'older saved settings without the key keep the pause');
+});

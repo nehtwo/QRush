@@ -32,6 +32,13 @@
     return QRCore.classify(text).kind === 'web' && !!settings.autoOpen && !pumpCopyOnly(text, settings);
   }
 
+  // After a copy, waits `ms` before the link opens so the "Copied" feedback can show, unless
+  // the user turned that pause off (copyFeedbackDelay: false) or no link is going to open.
+  function pauseBeforeOpen(text, settings, ms) {
+    if (!willOpen(text, settings) || settings.copyFeedbackDelay === false) return Promise.resolve();
+    return new Promise((r) => setTimeout(r, ms));
+  }
+
   // Runs the configured actions for a decoded QR.
   // onCopied(address): awaited after a successful address copy, before any link opens
   // (gives the copy sound/animation a moment to be seen).
@@ -54,5 +61,5 @@
     return result;
   }
 
-  root.QRActions = { copyText, openUrl, handle, pumpCopyOnly, willOpen };
+  root.QRActions = { copyText, openUrl, handle, pumpCopyOnly, willOpen, pauseBeforeOpen };
 })(typeof self !== 'undefined' ? self : this);

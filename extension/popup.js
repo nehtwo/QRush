@@ -79,7 +79,7 @@ function loadDecoder() {
 requestAnimationFrame(() => setTimeout(() => { loadDecoder().catch(() => {}); QRFeedback.prepare(); }, 0));
 
 // Opening a tab closes the popup (and its sound), so wait just long enough for the
-// built-in sound (~0.25 s) to finish.
+// built-in sound (~0.25 s) to finish. Skipped when the user turns the pause off in Settings.
 const POPUP_OPEN_DELAY_MS = 250;
 
 async function processBlob(blob) {
@@ -103,7 +103,7 @@ async function processBlob(blob) {
     onCopied: async () => {
       const r = drop.getBoundingClientRect();
       QRFeedback.celebrate(r.left + r.width / 2, r.top + r.height / 2);
-      if (QRActions.willOpen(decoded.text, settings)) await new Promise((res) => setTimeout(res, POPUP_OPEN_DELAY_MS));
+      await QRActions.pauseBeforeOpen(decoded.text, settings, POPUP_OPEN_DELAY_MS);
     },
   });
   QRResultView.render(resultBox, result, {

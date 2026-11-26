@@ -176,6 +176,7 @@ copy sound) is grouped in the collapsible **pump.fun** section.
 | Right-click: Open QR code link | On | Adds **Open QR code link** to the image right-click menu. |
 | pump.fun → Copy pump.fun contract addresses | Off | For `https://pump.fun/coin/<address>` codes whose address ends in `pump`, copies the address. |
 | pump.fun → Copy only (don't open) | Off | Copy the address without opening the page. |
+| pump.fun → Pause briefly before opening | On | Waits just enough (~0.15 s) for the "Copied" feedback to show before the page opens. Turn off to open it straight away. |
 | pump.fun → Right-click: Copy pump.fun contract address | On | Adds the pump.fun copy item to the image right-click menu. |
 | pump.fun → Copy sound | On, 60% | Plays a short sound when an address is copied. Choose your own sound (MP3/WAV/OGG, under 2 MB). |
 | Keyboard shortcuts | <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> | **Change shortcuts…** opens the browser's shortcut page. You can also add a shortcut that opens the popup. |

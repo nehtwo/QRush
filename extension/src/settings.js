@@ -4,6 +4,7 @@
     autoOpen: true,      // open web links automatically
     pumpCopy: false,     // copy pump.fun contract addresses
     pumpNoOpen: false,   // ...and don't open those links (copy only)
+    copyFeedbackDelay: true, // ...pause just enough for the "copied" feedback to show before opening
     contextMenu: true,   // right-click menu on images: copy pump.fun address
     contextMenuOpen: true, // right-click menu on images: open any QR code's link
     snipMode: 'click',   // 'click' a QR code to grab it, or 'drag' a box around it

@@ -20,6 +20,10 @@ function updateDependent() {
   const pumpOn = $('pumpCopy').checked;
   $('pumpNoOpen').disabled = !pumpOn;
   $('pumpNoOpenRow').classList.toggle('disabled', !pumpOn);
+  // The pause only matters when an address is copied and the page then opens.
+  const pauseApplies = pumpOn && !$('pumpNoOpen').checked;
+  $('copyFeedbackDelay').disabled = !pauseApplies;
+  $('copyFeedbackDelayRow').classList.toggle('disabled', !pauseApplies);
   const soundOn = $('soundEnabled').checked;
   $('volume').disabled = !soundOn;
   $('soundRows').classList.toggle('disabled', !soundOn);
