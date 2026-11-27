@@ -119,8 +119,8 @@
     const status = el('span', '', '');
     const modeBtn = el('button', 'mode', '');
     const cancel = el('button', '', 'Cancel (Esc)');
-    const brand = el('span', 'brand', 'QR');
-    brand.append(el('span', '', 'ush'));
+    const brand = el('span', 'brand', 'Q');
+    brand.append(el('span', '', 'Rush'));
     bar.append(brand, status, modeBtn, cancel);
 
     // 'click': click on a QR code to grab it (default). 'drag': draw a box around it.

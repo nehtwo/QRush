@@ -412,15 +412,15 @@
     }
     drawLogo(ctx, ox + start * px, oy + start * px, n * px);
 
-    // Name: "QR" in ink, "ush" in coral.
+    // Name: "Q" in ink, "Rush" in coral.
     ctx.font = `800 ${fontPx}px 'QRush Sans', Inter, 'Segoe UI', system-ui, sans-serif`;
     ctx.textBaseline = 'middle';
-    const a = ctx.measureText('QR').width, b = ctx.measureText('ush').width;
+    const a = ctx.measureText('Q').width, b = ctx.measureText('Rush').width;
     const tx = (w - a - b) / 2, ty = w + fontPx * 0.05;
     ctx.fillStyle = INK;
-    ctx.fillText('QR', tx, ty);
+    ctx.fillText('Q', tx, ty);
     ctx.fillStyle = CORAL;
-    ctx.fillText('ush', tx + a, ty);
+    ctx.fillText('Rush', tx + a, ty);
     return c;
   }
 
