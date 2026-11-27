@@ -19,5 +19,14 @@ test('share links carry the encoded link to each site', () => {
 
 test('the saved image is named after the site', () => {
   assert.equal(QRShare.fileName('https://www.example.com/x'), 'qr-example.com.png');
-  assert.equal(QRShare.fileName('not a url'), 'qr-link.png');
+  assert.equal(QRShare.fileName('https://www.example.com/x', 'qrush'), 'qr-example.com-qrush.png');
+  assert.equal(QRShare.fileName('not a url'), 'qr-code.png');
+});
+
+test('every share site has an icon made only of self-closing shapes', () => {
+  for (const { id } of QRShare.shareLinks('https://a.b/')) {
+    const svg = QRShare.ICONS[id];
+    assert.ok(svg, id);
+    assert.ok(!/<g|<\/|<script/i.test(svg), id); // the icon builder only handles <shape .../>
+  }
 });

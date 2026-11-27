@@ -39,6 +39,13 @@
     .chip .menu { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2;
       display: flex; flex-direction: column; gap: 2px; min-width: 150px; padding: 6px; background: #e6ecf1; border-radius: 14px;
       box-shadow: 0 12px 30px rgba(20,40,55,.32), inset 1px 1px 0 #ffffff; }
+    .chip button { white-space: nowrap; }
+    .chip button.more { display: inline-flex; align-items: center; gap: 6px; padding-right: 10px; }
+    .chip button.more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: round; stroke-linejoin: round; padding-left: 6px; border-left: 1.5px solid rgba(6,59,48,.25);
+      box-sizing: content-box; }
+    .chip button.more svg path { transition: transform .15s; transform-origin: 6px 6px; }
+    .chip.open button.more svg path { transform: rotate(180deg); }
     .chip.open { z-index: 10; } /* above codes and chips added after it */
     .chip .menu.up { top: auto; bottom: calc(100% + 6px); }
     .chip .menu button { font: inherit; font-weight: 500; text-align: left; padding: 8px 12px; border-radius: 9px;
@@ -55,6 +62,18 @@
     if (cls) e.className = cls;
     if (text != null) e.textContent = text;
     return e;
+  }
+
+  // Small down-arrow for the "Link options" button (built without innerHTML).
+  function chevron() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 12 12');
+    svg.setAttribute('aria-hidden', 'true');
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M2.5 4.5 6 8l3.5-3.5');
+    svg.appendChild(p);
+    return svg;
   }
 
   // Decode the screenshot without any network/img load, so strict page CSPs can't block it.
@@ -285,7 +304,14 @@
       Object.assign(chip.style, { left: (x0 + x1) / 2 + 'px', top: y1 + 6 + 'px' });
       const label0 = QRActions.pumpCopyOnly(code.text, settings) ? 'Copy address'
         : info.kind === 'web' ? 'Open link' : 'Show contents';
-      const btn = el('button', '', label0);
+      // Links: "Link options ⌄" opens a menu. Other codes: the button shows the contents.
+      const btn = el('button', '', info.kind === 'web' ? 'Link options' : label0);
+      if (info.kind === 'web') {
+        btn.classList.add('more');
+        btn.setAttribute('aria-haspopup', 'menu');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.appendChild(chevron());
+      }
       const label = el('small', '', info.kind === 'web' ? new URL(info.url).host : code.text);
       chip.append(btn, label);
       // The mint square acts on the code right away; for links the button opens a menu
@@ -313,7 +339,10 @@
     let menu = null;
     function closeMenu() {
       if (!menu) return false;
-      if (menu.parentNode) menu.parentNode.classList.remove('open');
+      if (menu.parentNode) {
+        menu.parentNode.classList.remove('open');
+        menu.parentNode.firstChild.setAttribute('aria-expanded', 'false');
+      }
       menu.remove();
       menu = null;
       return true;
@@ -332,6 +361,7 @@
       }
       chip.appendChild(menu);
       chip.classList.add('open');
+      chip.firstChild.setAttribute('aria-expanded', 'true');
       if (menu.getBoundingClientRect().bottom > window.innerHeight - 8) menu.classList.add('up');
       menu.firstChild.focus();
     }
@@ -349,7 +379,15 @@
       const panel = el('div', 'panel share');
       panel.addEventListener('mousedown', (e) => e.stopPropagation());
       root.appendChild(panel);
-      QRShare.render(panel, { url, image: QRShare.cropImage(canvas, box), onDone: close });
+      QRShare.render(panel, {
+        text: url,
+        url,
+        images: [
+          { id: 'qrush', label: 'QRush', make: () => QRGen.renderBranded(url) },
+          { id: 'snip', label: 'Snip', make: () => QRShare.cropImage(canvas, box) },
+        ],
+        onDone: close,
+      });
       panel.style.left = Math.min(Math.max(8, anchor.x), window.innerWidth - 328) + 'px';
       panel.style.top = Math.min(Math.max(8, anchor.y), window.innerHeight - panel.offsetHeight - 8) + 'px';
     }

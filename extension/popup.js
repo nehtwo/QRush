@@ -3,7 +3,7 @@ const drop = document.getElementById('drop');
 
 // Inject the result card's styles into the popup page once.
 const style = document.createElement('style');
-style.textContent = QRResultView.CSS;
+style.textContent = QRResultView.CSS + QRShare.CSS;
 document.head.appendChild(style);
 
 document.getElementById('settings').addEventListener('click', (e) => {
@@ -127,6 +127,7 @@ function firstImage(items) {
 document.addEventListener('paste', (e) => {
   const blob = firstImage(e.clipboardData && e.clipboardData.items);
   if (blob) { e.preventDefault(); processBlob(blob); }
+  else if (e.target.id === 'makeText') return; // text pasted into the QR maker
   else showError('The clipboard has no image. Copy a QR image first, or use Snip.');
 });
 
@@ -144,3 +145,62 @@ document.getElementById('file').addEventListener('change', (e) => {
 });
 
 drop.focus();
+
+// --- QR maker: a code for the current page (or anything typed), redrawn as you type. ---
+const createBtn = document.getElementById('create');
+const maker = document.getElementById('maker');
+const makeText = document.getElementById('makeText');
+const makerOut = document.getElementById('makerOut');
+// Fetched now so the maker opens instantly (activeTab lets the popup see the page's address).
+let pageUrl = '';
+chrome.tabs.query({ active: true, currentWindow: true }).then(([tab]) => { pageUrl = (tab && tab.url) || ''; }).catch(() => {});
+
+function openMaker() {
+  createBtn.hidden = true;
+  drop.hidden = true;
+  resultBox.hidden = true;
+  maker.hidden = false;
+  if (!makeText.value && /^https?:\/\//i.test(pageUrl)) makeText.value = pageUrl;
+  drawCode();
+  makeText.focus();
+  makeText.select(); // typing replaces the page address
+}
+function closeMaker() {
+  maker.hidden = true;
+  createBtn.hidden = false;
+  drop.hidden = false;
+}
+
+function makerMessage(text) {
+  const m = document.createElement('div');
+  m.className = 'qr-msg';
+  m.textContent = text;
+  makerOut.replaceChildren(m);
+}
+
+function drawCode() {
+  const text = makeText.value;
+  if (!text.trim()) return makerMessage('Type or paste a link, or any text.');
+  const bytes = new TextEncoder().encode(text).length;
+  const images = [];
+  // The QRush version needs the strongest error correction (room for the logo), so it holds less.
+  if (bytes <= QRGen.maxBytes('H')) images.push({ id: 'qrush', label: 'QRush', make: () => QRGen.renderBranded(text) });
+  if (bytes <= QRGen.maxBytes('M')) images.push({ id: 'plain', label: 'Plain', make: () => QRGen.renderPlain(text) });
+  if (!images.length) return makerMessage(`That's too long for a QR code (${bytes} of ${QRGen.maxBytes('M')} bytes).`);
+  const info = QRCore.classify(text);
+  QRShare.render(makerOut, {
+    text,
+    url: info.kind === 'web' ? info.url : null,
+    images,
+    title: 'Your QR code',
+    showText: false,
+    onDone: closeMaker,
+  });
+}
+
+let drawPending = 0;
+makeText.addEventListener('input', () => {
+  cancelAnimationFrame(drawPending);
+  drawPending = requestAnimationFrame(drawCode);
+});
+createBtn.addEventListener('click', openMaker);

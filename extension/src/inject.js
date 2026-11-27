@@ -8,7 +8,7 @@
 
   const BUNDLES = {
     snip: ['src/qr-core.js', 'src/settings.js', 'src/actions.js', 'src/feedback.js',
-      'src/result-view.js', 'src/share.js', 'src/snip.js'],
+      'src/result-view.js', 'src/qr-gen.js', 'src/share.js', 'src/snip.js'],
     feedback: ['src/qr-core.js', 'src/settings.js', 'src/actions.js', 'src/feedback.js'],
   };
 

@@ -20,6 +20,17 @@
   <button id="snip" class="primary">✂ Snip QR from this page</button>
   <p class="hint" id="hint"></p>
 
+  <button id="create" class="secondary">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3"
+      width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
+    Create a QR code
+  </button>
+  <section id="maker" hidden>
+    <textarea id="makeText" rows="2" spellcheck="false" placeholder="Type or paste a link, or any text"></textarea>
+    <div id="makerOut"></div>
+  </section>
+
   <div id="drop" tabindex="0">
     <strong>Paste a QR image</strong>
     <span>Ctrl+V, drop an image here, or <label class="link">choose a file<input type="file" id="file" accept="image/*" hidden></label></span>
@@ -32,6 +43,8 @@
   <script src="src/actions.js"></script>
   <script src="src/feedback.js"></script>
   <script src="src/result-view.js"></script>
+  <script src="src/qr-gen.js"></script>
+  <script src="src/share.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
