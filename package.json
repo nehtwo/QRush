@@ -8,7 +8,9 @@
   "scripts": {
     "test": "node --test tests",
     "bench": "node tools/bench/run.mjs",
-    "make-icons": "node tools/make-icons.mjs"
+    "make-icons": "node tools/make-icons.mjs",
+    "package": "node tools/package.mjs",
+    "store-shots": "node tools/store/shots.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.8",

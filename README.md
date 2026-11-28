@@ -168,6 +168,8 @@ npm test                # unit tests
 npm run bench           # decoder benchmark (headless Chrome)
 node tools/serve.mjs    # test pages at http://localhost:5178/tools/harness/snip-test.html
 npm run make-icons      # regenerate the icons from src/logo.js
+npm run package         # build dist/qrush-<version>.zip for the Chrome Web Store
+npm run store-shots     # store screenshots (store/listing.md has the rest of the submission)
 ```
 
 ## License

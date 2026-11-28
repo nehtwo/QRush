@@ -17,3 +17,6 @@ desktop.ini
 
 # Launch video output (frames, tools, renders)
 brag-output*/
+
+# Store package (npm run package)
+dist/

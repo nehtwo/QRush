@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Lumen Live</title>
+  <!-- Store screenshot page: a fictional event page (example.com links only) with the real
+       QRush overlays on top. ?mode=snip|make&theme=<id>. Sets window.__ready when posed. -->
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font: 16px/1.5 system-ui, sans-serif; color: #1f2937; background: #f5f5f4; }
+    #shot { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+    header { height: 64px; background: #111827; color: #fff; display: flex; align-items: center; padding: 0 32px; gap: 24px; font-weight: 600; }
+    header span { color: #9ca3af; font-weight: 400; }
+    main { padding: 32px 48px; max-width: 1100px; }
+    h1 { font-size: 34px; margin: 0 0 8px; }
+    p { margin: 0 0 14px; max-width: 760px; }
+    a { color: #2563eb; }
+  </style>
+  <script src="/tools/harness/chrome-stub.js"></script>
+</head>
+<body>
+  <img id="shot" alt="" hidden>
+  <div id="html" hidden>
+    <header>Lumen Live <span>Schedule</span><span>Speakers</span><span>Tickets</span></header>
+    <main>
+      <h1>Launch week: day three</h1>
+      <p>Thanks for joining the live session. The slides, the recording and the sign-up form for the next workshop are
+        all on one page: <a id="link" href="#">example.com/lumen/launch-week</a>. Share it with anyone who missed it.</p>
+      <p>Questions for the panel can go in the chat. The next session starts at 4pm, and the full schedule is on the
+        event page.</p>
+    </main>
+  </div>
+
+  <script src="/extension/lib/zxing-reader.js"></script>
+  <script src="/extension/src/decoder.js"></script>
+  <script src="/extension/src/qr-core.js"></script>
+  <script src="/extension/src/settings.js"></script>
+  <script src="/extension/src/theme.js"></script>
+  <script src="/extension/src/inject.js"></script>
+  <script src="/extension/src/context-menu.js"></script>
+  <script src="/extension/src/dither.js"></script>
+  <script src="/extension/src/logo.js"></script>
+  <script src="/extension/background.js"></script>
+  <script src="/extension/src/actions.js"></script>
+  <script src="/extension/src/feedback.js"></script>
+  <script src="/extension/src/result-view.js"></script>
+  <script src="/extension/src/qr-gen.js"></script>
+  <script src="/extension/src/share.js"></script>
+  <script src="/extension/src/snip.js"></script>
+  <script src="/extension/src/make-panel.js"></script>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    // The page as one picture, so the snip's screenshot shows all of it.
+    function drawPage() {
+      const W = innerWidth, H = innerHeight;
+      const c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      x.fillStyle = '#f5f5f4'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#111827'; x.fillRect(0, 0, W, 64);
+      x.font = '600 18px system-ui, sans-serif'; x.fillStyle = '#fff'; x.fillText('Lumen Live', 32, 39);
+      x.font = '16px system-ui, sans-serif'; x.fillStyle = '#9ca3af';
+      ['Schedule', 'Speakers', 'Tickets'].forEach((t, i) => x.fillText(t, 160 + i * 110, 39));
+      x.fillStyle = '#1f2937'; x.font = '700 34px system-ui, sans-serif'; x.fillText('Launch week: day three', 48, 120);
+      x.font = '17px system-ui, sans-serif'; x.fillStyle = '#4b5563';
+      x.fillText('Scan a code to grab the slides, join the waitlist or send feedback.', 48, 156);
+      const cards = [
+        ['Slides', 'https://example.com/lumen/slides', 48],
+        ['Waitlist', 'https://example.com/lumen/waitlist', 448],
+        ['Feedback', 'https://example.com/lumen/feedback', 848],
+      ];
+      for (const [title, url, cx] of cards) {
+        x.fillStyle = '#ffffff'; x.fillRect(cx, 190, 360, 470);
+        x.strokeStyle = '#e5e7eb'; x.lineWidth = 2; x.strokeRect(cx, 190, 360, 470);
+        x.fillStyle = '#111827'; x.font = '700 22px system-ui, sans-serif'; x.fillText(title, cx + 28, 232);
+        x.fillStyle = '#6b7280'; x.font = '15px system-ui, sans-serif'; x.fillText(url.replace('https://', ''), cx + 28, 258);
+        x.imageSmoothingEnabled = false;
+        x.drawImage(QRGen.renderPlain(url, { target: 260 }), cx + 50, 290, 260, 260);
+        x.fillStyle = '#2563eb'; x.fillRect(cx + 28, 590, 304, 44);
+        x.fillStyle = '#fff'; x.font = '600 16px system-ui, sans-serif'; x.fillText('Open ' + title.toLowerCase(), cx + 120, 618);
+      }
+      return c.toDataURL('image/png');
+    }
+
+    (async () => {
+      await document.fonts.ready;
+      await chrome.storage.local.set({ theme: q.get('theme') || 'mono' });
+      if (q.get('mode') === 'make') {
+        document.getElementById('html').hidden = false;
+        const r = document.createRange();
+        r.selectNodeContents(document.getElementById('link'));
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+        await makeFromShortcut({ id: 1, windowId: 1, url: location.href });
+      } else {
+        const shot = document.getElementById('shot');
+        shot.src = drawPage();
+        await shot.decode();
+        shot.hidden = false;
+        await startSnip({ id: 1, windowId: 1 });
+      }
+      await sleep(1800); // codes found and outlined, burst and timers settled
+      window.__ready = true;
+    })();
+  </script>
+</body>
+</html>

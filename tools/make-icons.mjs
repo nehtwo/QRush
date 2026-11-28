@@ -15,7 +15,7 @@ const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const out = (name) => new URL(`../extension/icons/${name}`, import.meta.url);
 
 for (const size of [16, 32, 48, 128]) {
-  const { px, grid, scale, offset } = QRLogo.layout(size);
+  const { px, grid, scale, offset } = QRLogo.layout(size, { icon: true });
   const png = new PNG({ width: size, height: size }); // starts fully transparent
   for (let i = 0; i < px.length; i++) {
     if (!px[i]) continue;

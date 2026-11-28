@@ -84,11 +84,14 @@
   const cache = {};
   // Which pixels to draw for a square of `size` px: under 32 the small version, otherwise the
   // full logo at the largest whole-pixel scale that fits, centred.
-  function layout(size) {
+  // icon: the 128px icon follows the Chrome Web Store guideline of 96x96 artwork with 16px of
+  // clear space around it.
+  function layout(size, { icon = false } = {}) {
     const small = size < GRID;
     const grid = small ? SMALL : GRID;
     const px = small ? (cache.small ||= smallPixels()) : (cache.full ||= pixels());
-    const scale = Math.max(1, Math.floor(size / grid));
+    const room = icon && size >= 128 ? size * 0.75 : size;
+    const scale = Math.max(1, Math.floor(room / grid));
     return { px, grid, scale, offset: Math.floor((size - grid * scale) / 2) };
   }
 

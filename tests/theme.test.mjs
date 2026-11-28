@@ -187,6 +187,7 @@ test('logo: 16px is a simplified QR; larger sizes use whole-pixel scales', () =>
   assert.equal(QRLogo.smallPixels().length, 256);
   assert.deepEqual([16, 32, 48, 128].map((s) => { const l = QRLogo.layout(s); return [l.grid, l.scale, l.offset]; }),
     [[16, 1, 0], [32, 1, 0], [32, 1, 8], [32, 4, 0]]);
+  assert.deepEqual((({ scale, offset }) => [scale, offset])(QRLogo.layout(128, { icon: true })), [3, 16], 'store icon: 96px art, 16px padding');
 });
 
 test('logo: the manifest icons match the pixel art (default theme)', async () => {
@@ -194,7 +195,7 @@ test('logo: the manifest icons match the pixel art (default theme)', async () =>
   const QRLogo = require('../extension/src/logo.js');
   const t = QRTheme.THEMES.find((x) => x.id === QRTheme.DEFAULT);
   for (const size of [16, 32, 48, 128]) {
-    const { px, grid, scale, offset } = QRLogo.layout(size);
+    const { px, grid, scale, offset } = QRLogo.layout(size, { icon: true });
     const png = PNG.sync.read(readFileSync(new URL(`../extension/icons/${size}.png`, import.meta.url)));
     assert.equal(png.width, size);
     for (let i = 0; i < px.length; i++) {

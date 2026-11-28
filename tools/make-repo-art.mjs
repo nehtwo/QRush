@@ -3,7 +3,7 @@
 //   docs/social-preview.png  1280x640 link preview for GitHub (Settings -> Social preview)
 // Run: node tools/make-repo-art.mjs
 import { PNG } from 'pngjs';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -62,4 +62,17 @@ for (let y = 0; y < H / D; y++) {
 const S = 12, size = (QRLogo.GRID + 6) * S;
 plate(card, (W - size) / 2, (H - size) / 2, S);
 writeFileSync(new URL('social-preview.png', dir), PNG.sync.write(card));
-console.log('docs/logo.png and docs/social-preview.png written');
+
+// Chrome Web Store: small promo tile (440x280, same design) and the store icon (the 128px icon).
+const store = new URL('../store/', import.meta.url);
+mkdirSync(store, { recursive: true });
+const tile = canvas(440, 280, theme.base);
+for (let y = 0; y < 280 / 4; y++) {
+  const b = Math.max(0, 0.55 - Math.min(y, 280 / 4 - 1 - y) * 0.09);
+  for (let x = 0; x < 440 / 4; x++) if (QRDither.isLight(x, y, b)) dot(tile, x * 4, y * 4, 4, theme.dither);
+}
+const T = 5, tileSize = (QRLogo.GRID + 6) * T;
+plate(tile, (440 - tileSize) / 2, (280 - tileSize) / 2, T);
+writeFileSync(new URL('promo-small-440x280.png', store), PNG.sync.write(tile));
+copyFileSync(new URL('../extension/icons/128.png', import.meta.url), new URL('icon-128.png', store));
+console.log('docs/logo.png, docs/social-preview.png, store/promo-small-440x280.png and store/icon-128.png written');
