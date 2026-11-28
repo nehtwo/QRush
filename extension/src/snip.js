@@ -12,49 +12,48 @@
   const OVERLAY_CSS = `
     :host { all: initial; }
     .root { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 2147483647; cursor: crosshair;
-      user-select: none; font: 13px/1.4 'QRush Sans', Inter, system-ui, sans-serif; overflow: hidden; }
+      user-select: none; font: 14px/20px 'QRush Mono', Consolas, monospace; overflow: hidden; color: var(--highlight); }
     .root.mode-click { cursor: pointer; }
-    .bar button.mode { background: #2ec4a0; color: #063b30; font-weight: 700; }
     .shot { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; }
-    .dim { position: absolute; inset: 0; background: rgba(34,49,61,.42); }
-    .sel { position: absolute; border: 2px dashed #2ec4a0; border-radius: 4px; box-shadow: 0 0 0 99999px rgba(34,49,61,.42); display: none; }
-    .brand { font-weight: 800; color: #22313d; }
-    .brand span { color: #c2412f; }
-    .root.selecting .dim, .root.selecting .hit, .root.selecting .chip { display: none; }
-    .bar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center;
-      background: #e6ecf1; color: #22313d; padding: 8px 10px 8px 16px; border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(20,40,55,.28), inset 1px 1px 0 #ffffff; cursor: default; white-space: nowrap; }
-    .bar button { font: inherit; font-weight: 500; cursor: pointer; border: 0; background: #e6ecf1; color: #22313d;
-      border-radius: 10px; padding: 5px 11px; box-shadow: 3px 3px 7px #c3ccd5, -3px -3px 7px #ffffff; }
-    .bar button:active { box-shadow: inset 2px 2px 5px #c3ccd5, inset -2px -2px 5px #ffffff; }
-    .hit { position: absolute; border: 3px solid #2ec4a0; border-radius: 8px; box-shadow: 0 0 0 4px rgba(46,196,160,.3), 0 0 0 7px rgba(255,255,255,.35);
-      cursor: pointer; transition: background .12s, box-shadow .12s; }
-    .hit:hover { background: rgba(46,196,160,.18); box-shadow: 0 0 0 7px rgba(46,196,160,.45), 0 0 0 10px rgba(255,255,255,.4); }
+    /* Dithered screen-door over the page (drawn on a canvas, 3px dots); codes and the selection stay clear. */
+    .dim { position: absolute; left: 0; top: 0; image-rendering: pixelated; pointer-events: auto; }
+    .sel { position: absolute; border: 2px solid var(--highlight); outline: 2px solid var(--base); display: none; }
+    .root.selecting .hit, .root.selecting .chip { display: none; }
+    .bar { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center;
+      background: var(--dither); color: var(--base); padding: 2px 4px 2px 8px; border: 2px solid var(--highlight);
+      cursor: default; white-space: nowrap; }
+    .brand { font-weight: 700; }
+    .brand span { color: inherit; }
+    .bar button { font: inherit; cursor: pointer; border: 2px solid transparent; border-radius: 0; margin: 0; padding: 0 4px;
+      background: var(--dither); color: var(--base); box-shadow: none; }
+    .bar button.mode { font-weight: 700; }
+    .root button::before { content: '[ ' / ''; }
+    .root button::after { content: ' ]' / ''; }
+    .bar button:hover, .bar button:focus-visible { background: var(--highlight); color: var(--base); outline: none; }
+    .hit { position: absolute; border: 2px solid var(--highlight); outline: 2px solid var(--base); cursor: pointer; }
+    .hit:hover { border-color: var(--base); outline-color: var(--highlight); }
     .chip { position: absolute; transform: translate(-50%, 8px); display: flex; flex-direction: column; gap: 4px;
       align-items: center; cursor: default; }
-    .chip button { font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 999px; padding: 7px 14px;
-      background: #2ec4a0; color: #063b30; box-shadow: 0 6px 20px rgba(20,40,55,.3); }
-    .chip small { background: #e6ecf1; color: #22313d; padding: 3px 9px; border-radius: 8px; box-shadow: 0 4px 12px rgba(20,40,55,.22); max-width: 280px;
-      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .chip .menu { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2;
-      display: flex; flex-direction: column; gap: 2px; min-width: 150px; padding: 6px; background: #e6ecf1; border-radius: 14px;
-      box-shadow: 0 12px 30px rgba(20,40,55,.32), inset 1px 1px 0 #ffffff; }
-    .chip button { white-space: nowrap; }
-    .chip button.more { display: inline-flex; align-items: center; gap: 6px; padding-right: 10px; }
-    .chip button.more svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2;
-      stroke-linecap: round; stroke-linejoin: round; padding-left: 6px; border-left: 1.5px solid rgba(6,59,48,.25);
-      box-sizing: content-box; }
-    .chip button.more svg path { transition: transform .15s; transform-origin: 6px 6px; }
-    .chip.open button.more svg path { transform: rotate(180deg); }
+    .chip button { font: inherit; font-weight: 700; cursor: pointer; border: 2px solid var(--highlight); border-radius: 0; margin: 0;
+      padding: 2px 4px; background: var(--dither); color: var(--base); box-shadow: none; white-space: nowrap; }
+    .chip button:hover, .chip button:focus-visible { background: var(--highlight); outline: none; }
+    .chip small { font-size: 13px; background: var(--base); color: var(--highlight); padding: 0 8px; border: 2px solid var(--highlight);
+      max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chip .menu { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; flex-direction: column; min-width: 160px; padding: 4px; background: var(--base); border: 2px solid var(--highlight); }
+    .chip button.more { display: inline-flex; align-items: center; gap: 4px; }
+    .chip button.more svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2;
+      stroke-linecap: square; stroke-linejoin: miter; }
+    .chip.open button.more svg path { transform: rotate(180deg); transform-origin: 6px 6px; }
     .chip.open { z-index: 10; } /* above codes and chips added after it */
-    .chip .menu.up { top: auto; bottom: calc(100% + 6px); }
-    .chip .menu button { font: inherit; font-weight: 500; text-align: left; padding: 8px 12px; border-radius: 9px;
-      background: transparent; color: #22313d; box-shadow: none; outline: none; }
-    .chip .menu button:hover, .chip .menu button:focus-visible { background: #d6dfe6; }
-    .chip .menu button.go { color: #0f7a62; font-weight: 700; }
-    .chip .menu button.cancel { color: #5f6f7d; }
-    .panel { position: absolute; width: 320px; cursor: default; box-shadow: 0 12px 34px rgba(20,40,55,.32); border-radius: 16px; }
-    .panel .qr-card { box-shadow: none; } /* no light-side highlight on top of the page */
+    .chip .menu.up { top: auto; bottom: calc(100% + 4px); }
+    .chip .menu button { font-weight: 400; text-align: left; padding: 2px 8px; border: 0; background: var(--base); color: var(--highlight); }
+    .chip .menu button::before, .chip .menu button::after { content: none; }
+    .chip .menu button:hover, .chip .menu button:focus-visible { background: var(--highlight); color: var(--base); }
+    .chip .menu button.go { font-weight: 700; }
+    .chip .menu button.cancel { color: var(--dither); }
+    .chip .menu button.cancel:hover, .chip .menu button.cancel:focus-visible { color: var(--base); }
+    .panel { position: absolute; width: 320px; cursor: default; }
   `;
 
   function el(tag, cls, text) {
@@ -112,8 +111,37 @@
     sheet.replaceSync(OVERLAY_CSS + QRResultView.CSS + QRShare.CSS);
     shadow.adoptedStyleSheets = [sheet];
     const root = el('div', 'root');
+    root.setAttribute('style', QRTheme.cssVars(settings.theme || QRTheme.current()));
     const shot = el('canvas', 'shot'); // frozen screenshot, also used for pixel reads
-    const dim = el('div', 'dim');
+    const dim = el('canvas', 'dim');
+
+    // The dithered screen over the page, with holes over detected codes (real codes stay
+    // clear and solid) and over the box being dragged. One canvas pixel = 3 CSS px.
+    const holes = [];      // CSS px boxes { x, y, w, h }
+    let dragHole = null;
+    let dimPattern = null; // the full screen, cached; holes are cut out of a copy
+    function drawDim() {
+      const D = QRDither.DOT;
+      const w = Math.ceil(innerWidth / D), h = Math.ceil(innerHeight / D);
+      const ctx = dim.getContext('2d');
+      if (dim.width !== w || dim.height !== h || !dimPattern) {
+        dim.width = w;
+        dim.height = h;
+        dim.style.width = w * D + 'px';
+        dim.style.height = h * D + 'px';
+        dimPattern = QRDither.screen(dim, 0.5, getComputedStyle(root).getPropertyValue('--base'));
+      }
+      ctx.putImageData(dimPattern, 0, 0);
+      for (const b of dragHole ? [...holes, dragHole] : holes) {
+        const x0 = Math.floor(b.x / D), y0 = Math.floor(b.y / D);
+        ctx.clearRect(x0, y0, Math.ceil((b.x + b.w) / D) - x0, Math.ceil((b.y + b.h) / D) - y0);
+      }
+    }
+    const stopTheme = QRTheme.onChange((id) => {
+      root.setAttribute('style', QRTheme.cssVars(id));
+      dimPattern = null;
+      drawDim();
+    });
     const sel = el('div', 'sel');
     const bar = el('div', 'bar');
     const status = el('span', '', '');
@@ -141,6 +169,8 @@
       mode = mode === 'click' ? 'drag' : 'click';
       root.classList.remove('selecting');
       sel.style.display = 'none';
+      dragHole = null;
+      drawDim();
       root.querySelectorAll('.panel').forEach((n) => n.remove());
       updateBar();
     });
@@ -148,6 +178,7 @@
     shadow.append(root);
     updateBar();
     document.documentElement.appendChild(host);
+    drawDim();
 
     let closed = false;
     function close() {
@@ -159,6 +190,7 @@
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('wheel', blockScroll, { capture: true });
       delete window.__qrSnapClose;
+      stopTheme();
     }
     window.__qrSnapClose = close;
     // Esc closes an open chip menu or share panel first, then the overlay.
@@ -211,7 +243,7 @@
 
     // Screenshot pixels per CSS pixel (devicePixelRatio and zoom).
     const img = await bitmapFromDataUrl(dataUrl).catch(() => null);
-    if (!img) { status.textContent = 'Could not read the screenshot.'; return; }
+    if (!img) { status.textContent = QRResultView.errorText('Could not read the screenshot. Press Esc and snip again.'); return; }
     // Screenshot pixels per CSS pixel, from the height: vertical scrollbars are
     // common and may or may not be in the capture, horizontal ones are rare.
     const scale = img.height / window.innerHeight;
@@ -230,6 +262,7 @@
       if (closed) return;
       const codes = (res && res.codes) || [];
       for (const code of codes) showCode(code, scale);
+      drawDim();
       found = codes.length;
       scanning = false;
       updateBar();
@@ -333,6 +366,7 @@
       hit.addEventListener('click', act);
       hit.title = label0;
       root.append(hit, chip);
+      holes.push({ x: x0 - 6, y: y0 - 6, w: x1 - x0 + 12, h: y1 - y0 + 12 });
     }
 
     // --- Chip menu ---
@@ -368,7 +402,7 @@
 
     async function copyLink(url, center) {
       const ok = await QRActions.copyText(url);
-      if (!ok) return showMessage("Couldn't copy the link on this page.", center.x - 160, center.y);
+      if (!ok) return showMessage("Couldn't copy the link on this page. Use Open link instead.", center.x - 160, center.y);
       QRFeedback.playSound({ kind: 'scan' });
       close(); // the burst then plays on the page itself
       QRFeedback.showImpact(center.x, center.y, 'Link copied');
@@ -403,12 +437,16 @@
       start = { x: e.clientX, y: e.clientY };
       root.classList.add('selecting');
       Object.assign(sel.style, { display: 'block', left: start.x + 'px', top: start.y + 'px', width: '0px', height: '0px' });
+      dragHole = { x: start.x, y: start.y, w: 0, h: 0 };
+      drawDim();
     });
     root.addEventListener('mousemove', (e) => {
       if (!start) return;
       const x = Math.min(start.x, e.clientX), y = Math.min(start.y, e.clientY);
-      Object.assign(sel.style, { left: x + 'px', top: y + 'px',
-        width: Math.abs(e.clientX - start.x) + 'px', height: Math.abs(e.clientY - start.y) + 'px' });
+      const w = Math.abs(e.clientX - start.x), h = Math.abs(e.clientY - start.y);
+      Object.assign(sel.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      dragHole = { x, y, w, h };
+      drawDim();
     });
     root.addEventListener('mouseup', async (e) => {
       if (!start) return;
@@ -418,6 +456,8 @@
       if (w < 8 || h < 8) {
         root.classList.remove('selecting');
         sel.style.display = 'none';
+        dragHole = null;
+        drawDim();
         updateBar();
         return;
       }

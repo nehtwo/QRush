@@ -17,9 +17,22 @@ folder.
   user's choice), used by the library to read image files; and the [Emscripten](https://emscripten.org) runtime and
   system libraries (MIT; libc++ under Apache-2.0 with LLVM exception). QRush doesn't modify any of them.
 
-## Inter (variable, Latin subset)
+## IBM Plex Mono (Latin subset, regular and bold)
 
 - **Used for:** the interface font.
+- **Files:** `extension/fonts/plex-mono-400.woff2` and `extension/fonts/plex-mono-700.woff2` (from the
+  `@fontsource/ibm-plex-mono` 5.2.7 package, `ibm-plex-mono-latin-400-normal.woff2` and `-700-normal.woff2`, unmodified)
+- **Author:** IBM Corp.
+- **Source:** https://github.com/IBM/plex
+- **Licence:** SIL Open Font License 1.1. Full text: `extension/fonts/IBMPlexMono-LICENSE.txt`
+
+Inside the extension it is registered under the CSS family name "QRush Mono", so it doesn't affect the fonts of the
+web pages you visit.
+
+## Inter (variable, Latin subset)
+
+- **Used for:** nothing in the extension any more (the interface and branded QR images now use IBM Plex Mono and a
+  pixel font); the file is still bundled and is used by the launch video's pages.
 - **File:** `extension/fonts/inter.woff2` (from the `@fontsource-variable/inter` 5.2.8 package, unmodified)
 - **Author:** Rasmus Andersson and The Inter Project Authors
 - **Source:** https://github.com/rsms/inter

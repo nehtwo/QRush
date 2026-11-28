@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QRush",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Snatch the link from any QR code: paste, snip or right-click.",
   "permissions": ["activeTab", "scripting", "storage", "clipboardWrite", "contextMenus"],
   "background": { "service_worker": "background.js" },
@@ -20,8 +20,12 @@
       "description": "Open the QRush popup (to paste a QR image)"
     },
     "start-snip": {
-      "suggested_key": { "default": "Alt+Shift+Q" },
+      "suggested_key": { "default": "Alt+Q" },
       "description": "Snip a QR code from this tab"
+    },
+    "make-qr": {
+      "suggested_key": { "default": "Alt+R" },
+      "description": "Make a QR code from the highlighted link (or this page)"
     }
   }
 }

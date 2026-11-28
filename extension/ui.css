@@ -1,0 +1,85 @@
+/* QRush interface: retro text-mode look. Colours come only from theme.css (--base, --dither,
+   --highlight). Square corners, 2px solid borders, spacing on a 4px grid, no gradients,
+   transparency, blur or shadows. Shared by the popup and the settings page. */
+@font-face { font-family: 'QRush Mono'; src: url('fonts/plex-mono-400.woff2') format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'QRush Mono'; src: url('fonts/plex-mono-700.woff2') format('woff2'); font-weight: 700; font-display: block; }
+
+* { box-sizing: border-box; }
+html { background: var(--base); color-scheme: dark; }
+body { margin: 0; background: var(--base); color: var(--highlight);
+  font: 14px/20px 'QRush Mono', Consolas, monospace; }
+::selection { background: var(--highlight); color: var(--base); }
+a, .link { color: var(--highlight); text-decoration: underline; text-underline-offset: 2px; }
+a:hover, a:focus-visible, .link:hover { background: var(--highlight); color: var(--base); outline: none; }
+.dim, .desc { color: var(--dither); }
+strong, b { font-weight: 700; }
+
+/* Title bar: the name on a --dither strip, like an old system dialog. */
+.titlebar { display: flex; align-items: center; gap: 8px; min-height: 24px; padding: 0 4px;
+  background: var(--dither); color: var(--base); font-weight: 700; }
+.titlebar .name { flex: 1; text-align: center; }
+.titlebar a { color: var(--base); text-decoration: none; padding: 0 4px; }
+.titlebar a:hover, .titlebar a:focus-visible { background: var(--highlight); color: var(--base); outline: 2px solid var(--base); outline-offset: -2px; }
+
+/* System-message headings. */
+.status, h2 { text-transform: uppercase; letter-spacing: .04em; }
+
+/* Dithered divider and empty-state texture (tiles drawn by src/dither.js). */
+.rule { height: 6px; margin: 12px 0; border: 0; background: var(--rule-img) repeat-x left top / 12px 6px; image-rendering: pixelated; }
+.empty-art { height: 12px; background: var(--empty-img) repeat left top / 48px 12px; image-rendering: pixelated; }
+
+/* Buttons: [ Label ]. The brackets are decoration only, so screen readers skip them. */
+button { font: inherit; cursor: pointer; border: 2px solid transparent; border-radius: 0; padding: 2px 4px; margin: 0;
+  background: var(--base); color: var(--highlight); white-space: nowrap; }
+button::before { content: '[ ' / ''; }
+button::after { content: ' ]' / ''; }
+button:hover, button:focus-visible { background: var(--highlight); color: var(--base); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--highlight); outline-offset: 2px; }
+button:active { background: var(--dither); color: var(--base); }
+button.primary { background: var(--dither); color: var(--base); font-weight: 700; border-color: var(--dither); }
+button.primary:hover, button.primary:focus-visible { background: var(--highlight); border-color: var(--highlight); }
+button:disabled { cursor: default; color: var(--dither); background: var(--base); }
+
+/* Inputs: --base fill, --highlight border, block cursor where the browser supports it. */
+textarea, input[type=text] { font: inherit; color: var(--highlight); background: var(--base); border: 2px solid var(--highlight);
+  border-radius: 0; padding: 4px 8px; caret-color: var(--highlight); caret-shape: block; }
+textarea::placeholder, input::placeholder { color: var(--dither); }
+
+/* Checkboxes and radios as text-mode choices: [x] / [ ] and (*) / ( ). */
+input[type=checkbox], input[type=radio] { appearance: none; -webkit-appearance: none; flex: none; margin: 0; border: 0;
+  border-radius: 0; background: none; color: var(--highlight); font: inherit; font-weight: 700; cursor: pointer;
+  width: 3ch; height: 20px; line-height: 20px; text-align: center; }
+input[type=checkbox]::before { content: '[ ]'; }
+input[type=checkbox]:checked::before { content: '[x]'; }
+input[type=radio]::before { content: '( )'; }
+input[type=radio]:checked::before { content: '(*)'; }
+input[type=radio].box::before { content: '[ ]'; }
+input[type=radio].box:checked::before { content: '[x]'; }
+input[type=checkbox]:hover, input[type=radio]:hover,
+input[type=checkbox]:focus-visible, input[type=radio]:focus-visible { background: var(--highlight); color: var(--base); }
+input:disabled { cursor: default; color: var(--dither); }
+
+/* Sliders: a bordered track with a solid block thumb. */
+input[type=range] { -webkit-appearance: none; appearance: none; height: 16px; margin: 0; border: 2px solid var(--highlight);
+  border-radius: 0; background: var(--base); cursor: pointer; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 0; background: var(--highlight); }
+input[type=range]:focus-visible::-webkit-slider-thumb, input[type=range]:hover::-webkit-slider-thumb { background: var(--dither); }
+input[type=range]:disabled { cursor: default; border-color: var(--dither); }
+input[type=range]:disabled::-webkit-slider-thumb { background: var(--dither); }
+
+.tag { display: inline-block; padding: 0 4px; margin-left: 4px; background: var(--dither); color: var(--base);
+  font-size: 12px; line-height: 16px; font-weight: 700; white-space: nowrap; vertical-align: 1px; }
+.tag.coral { margin-left: 0; }
+kbd { font: inherit; font-size: 12px; line-height: 16px; padding: 0 4px; border: 2px solid var(--highlight); color: var(--highlight); }
+
+/* Stepped progress bar (canvas drawn by QRDither.progress). */
+canvas.progress { display: block; width: 100%; height: 13px; border: 2px solid var(--highlight); image-rendering: pixelated; }
+
+/* Legacy surface classes from the old theme: now just plain panels. */
+.raised, .pressed { background: var(--base); }
+[hidden] { display: none !important; }
+
+@media (forced-colors: active) {
+  button::before, button::after { content: none; }
+}

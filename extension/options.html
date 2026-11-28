@@ -1,64 +1,30 @@
 <!doctype html>
-<html>
+<html data-qrush-page>
 <head>
   <meta charset="utf-8">
   <title>QRush settings</title>
+  <link rel="preload" href="fonts/plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/plex-mono-700.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="theme.css">
-  <style>
-    body { font-size: 14px; line-height: 1.5; }
-    main { max-width: 600px; margin: 36px auto 56px; padding: 0 20px; }
-    .brandbar { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
-    .brandbar .logo { width: 56px; height: 56px; border-radius: 16px; padding: 4px; }
-    .brandbar .logo img { display: block; width: 100%; height: 100%; }
-    h1 { font-size: 24px; font-weight: 800; margin: 0; letter-spacing: -.01em; }
-    h1 small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
-    .card { padding: 6px 20px 14px; margin: 0 0 22px; border-radius: 20px; }
-    h2 { font-size: 13px; font-weight: 700; margin: 12px 0 4px; color: var(--mint-text); letter-spacing: .02em; }
-    label.opt { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; cursor: pointer; }
-    label.opt + label.opt { border-top: 1px solid var(--line); }
-    label.opt.sub { padding-left: 34px; }
-    label.opt.disabled { opacity: .5; cursor: default; }
-    label.opt > input { margin-top: 1px; }
-    .desc { color: var(--muted); font-size: 13px; }
-    code { font-size: 12px; background: var(--well); border-radius: 5px; padding: 1px 5px; }
-
-    /* pump.fun: one collapsible section */
-    details.card { padding: 0; }
-    details.card > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 16px 20px;
-      cursor: pointer; border-radius: 20px; }
-    details.card > summary::-webkit-details-marker { display: none; }
-    details.card > summary:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
-    summary .title { flex: 1; font-weight: 700; }
-    summary .title small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
-    summary .chev { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--muted);
-      transition: transform .2s; flex: none; }
-    details[open] summary .chev { transform: rotate(180deg); box-shadow: var(--pressed-sm); }
-    .well { margin: 0 14px 14px; padding: 4px 16px 8px; border-radius: 16px; }
-    .well h3 { font-size: 12px; font-weight: 700; color: var(--muted); margin: 14px 0 0; letter-spacing: .02em; }
-
-    table { width: 100%; border-collapse: collapse; margin: 6px 0 14px; }
-    td { padding: 11px 0; }
-    tr + tr td { border-top: 1px solid var(--line); }
-    td.keys { text-align: right; white-space: nowrap; }
-    .unset { color: var(--muted); font-size: 13px; }
-    #saved { color: var(--mint-text); font-weight: 600; font-size: 13px; min-height: 20px; position: sticky; bottom: 10px; }
-    .row { padding: 0 0 12px 34px; }
-    .row.disabled { opacity: .5; }
-    .line { display: flex; align-items: center; gap: 12px; margin: 10px 0; flex-wrap: wrap; }
-    .lbl { width: 60px; color: var(--muted); font-size: 13px; }
-    .sound-name { font-weight: 600; overflow-wrap: anywhere; }
-    input[type=range] { width: 190px; }
-    #soundMsg.err { color: var(--err); }
-  </style>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="options.css">
+  <script src="src/theme.js"></script>
 </head>
 <body>
+  <header class="titlebar"><span class="name">QRush</span></header>
   <main>
     <div class="brandbar">
-      <div class="logo raised"><img src="icons/logo.svg" alt=""></div>
+      <canvas id="logoArt" class="logo-art" aria-hidden="true"></canvas>
       <h1>QRush <small>Settings</small></h1>
     </div>
 
-    <section class="card raised">
+    <fieldset class="card" id="themeSection">
+      <legend><h2>Theme</h2></legend>
+      <div class="choices" id="themeChoices"></div>
+      <p class="desc">Changes every QRush screen straight away, including the snip overlay.</p>
+    </fieldset>
+
+    <section class="card">
       <h2>Grabbing a QR from the page</h2>
       <label class="opt">
         <input type="radio" name="snipMode" value="click">
@@ -70,10 +36,10 @@
         <span><strong>Drag a box around it</strong><br>
           <span class="desc">Manual snipping: draw a box around the QR code. Detected codes can still be clicked.</span></span>
       </label>
-      <p class="desc" style="margin:0 0 4px">You can switch for a single snip with the button in the snip bar.</p>
+      <p class="desc note">You can switch for a single snip with the button in the snip bar.</p>
     </section>
 
-    <section class="card raised">
+    <section class="card">
       <h2>Opening links</h2>
       <label class="opt">
         <input type="checkbox" id="autoOpen">
@@ -87,7 +53,18 @@
       </label>
     </section>
 
-    <section class="card raised">
+    <section class="card">
+      <h2>Making QR codes</h2>
+      <label class="opt">
+        <input type="checkbox" id="contextMenuMake">
+        <span><strong>Right-click: Make QR code</strong><br>
+          <span class="desc">Highlight a link (or right-click one) → <em>Make QR code</em> shows a code for it right on the page,
+            ready to copy, save or share. The shortcut does the same for the highlighted link, or for the page itself
+            when nothing is highlighted.</span></span>
+      </label>
+    </section>
+
+    <section class="card">
       <h2>Scan sound</h2>
       <label class="opt">
         <input type="checkbox" id="scanSoundEnabled">
@@ -97,7 +74,7 @@
       </label>
       <div class="row" id="scanSoundRows">
         <div class="line">
-          <span class="lbl">Volume</span>
+          <label class="lbl" for="scanVolume">Volume</label>
           <input type="range" id="scanVolume" min="0" max="1" step="0.05">
           <span id="scanVolumeVal" class="desc"></span>
         </div>
@@ -109,22 +86,19 @@
           <button class="secondary" id="chooseScanSound">Choose sound file…</button>
           <input type="file" id="scanSoundFile" accept="audio/*" hidden>
           <button class="secondary" id="resetScanSound">Use built-in sound</button>
-          <button class="secondary" id="testScanSound">▶ Test</button>
+          <button class="secondary" id="testScanSound">Test</button>
         </div>
         <div id="scanSoundMsg" class="desc"></div>
       </div>
     </section>
 
-    <details class="card raised" id="pumpSection">
+    <details class="card" id="pumpSection">
       <summary>
         <span class="tag coral">pump.fun</span>
         <span class="title">Contract addresses<small>Copying, right-click, and the copy sound</small></span>
-        <span class="chev raised" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5.5 7 9.5 11 5.5" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </span>
+        <span class="chev" aria-hidden="true"></span>
       </summary>
-      <div class="well pressed">
+      <div class="well">
         <label class="opt">
           <input type="checkbox" id="pumpCopy">
           <span><strong>Copy pump.fun contract addresses</strong><br>
@@ -157,7 +131,7 @@
         </label>
         <div class="row" id="soundRows">
           <div class="line">
-            <span class="lbl">Volume</span>
+            <label class="lbl" for="volume">Volume</label>
             <input type="range" id="volume" min="0" max="1" step="0.05">
             <span id="volumeVal" class="desc"></span>
           </div>
@@ -169,14 +143,14 @@
             <button class="secondary" id="chooseSound">Choose sound file…</button>
             <input type="file" id="soundFile" accept="audio/*" hidden>
             <button class="secondary" id="resetSound">Use built-in sound</button>
-            <button class="secondary" id="testSound">▶ Test</button>
+            <button class="secondary" id="testSound">Test</button>
           </div>
           <div id="soundMsg" class="desc"></div>
         </div>
       </div>
     </details>
 
-    <section class="card raised">
+    <section class="card">
       <h2>Keyboard shortcuts</h2>
       <table id="shortcuts"></table>
       <button class="primary" id="changeKeys">Change shortcuts…</button>
@@ -184,9 +158,11 @@
         You can also choose whether a shortcut works only in Chrome or everywhere on your computer.</p>
     </section>
 
-    <div id="saved"></div>
+    <div id="saved" class="status" role="status"></div>
   </main>
   <script src="src/settings.js"></script>
+  <script src="src/dither.js"></script>
+  <script src="src/logo.js"></script>
   <script src="src/feedback.js"></script>
   <script src="options.js"></script>
 </body>

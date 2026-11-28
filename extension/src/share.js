@@ -1,22 +1,33 @@
 // Share panel: a picture of the QR code plus ways to pass it on. Used in the snip overlay
 // (shadow DOM) and in the popup's QR maker. Styled by QRResultView.CSS + CSS.
 (function (root) {
+  // Theme colours only, except the QR picture itself: a real code stays solid dark-on-light.
+  // The social icons are redrawn in theme colours (disc --dither, glyph --base).
   const CSS = `
-    .qr-share .qr-seg { display: flex; gap: 4px; padding: 4px; margin: 2px 0 10px; border-radius: 12px; background: #e6ecf1;
-      box-shadow: inset 2px 2px 5px #c3ccd5, inset -2px -2px 5px #ffffff; }
-    .qr-share .qr-seg button { flex: 1; padding: 5px 8px; border-radius: 9px; box-shadow: none; background: transparent; color: #5f6f7d; }
-    .qr-share .qr-seg button[aria-pressed="true"] { background: #e6ecf1; color: #22313d; font-weight: 700;
-      box-shadow: 2px 2px 5px #c3ccd5, -2px -2px 5px #ffffff; }
-    .qr-share .qr-pic { display: block; margin: 0 auto 10px; max-width: 150px; max-height: 170px; border-radius: 12px;
-      background: #fff; box-shadow: 3px 3px 8px #c3ccd5, -3px -3px 8px #ffffff; }
+    .qr-share .qr-seg { display: flex; gap: 4px; margin: 0 0 12px; border: 2px solid var(--dither); }
+    .qr-share .qr-seg button { flex: 1; padding: 2px 4px; color: var(--dither); }
+    .qr-share .qr-seg button[aria-pressed="true"] { background: var(--dither); color: var(--base); font-weight: 700; }
+    .qr-share .qr-seg button[aria-pressed="true"]:hover, .qr-share .qr-seg button:focus-visible { background: var(--highlight); color: var(--base); }
+    .qr-share .qr-pic { display: block; margin: 0 auto 12px; max-width: 152px; max-height: 172px; background: #fff;
+      border: 2px solid var(--highlight); }
     .qr-share .qr-text { max-height: 48px; }
-    .qr-share .qr-sub { font-size: 11px; font-weight: 700; color: #5f6f7d; margin: 12px 0 8px; letter-spacing: .04em; text-transform: uppercase; }
+    .qr-share .qr-sub { font-size: 13px; font-weight: 700; color: var(--dither); margin: 12px 0 8px; letter-spacing: .04em; text-transform: uppercase; }
     .qr-share .qr-social { display: flex; justify-content: space-between; gap: 4px; }
-    .qr-share .qr-social button { width: 34px; height: 34px; padding: 0; border-radius: 50%; display: grid; place-items: center; }
-    .qr-share .qr-social svg { width: 34px; height: 34px; display: block; }
-    .qr-share .qr-row { margin-top: 10px; }
+    .qr-share .qr-social button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; }
+    .qr-share .qr-social button::before, .qr-share .qr-social button::after { content: none; }
+    .qr-share .qr-social svg { width: 32px; height: 32px; display: block; }
+    .qr-share .qr-social svg > :first-child { fill: var(--dither); }
+    .qr-share .qr-social svg [fill="#fff"] { fill: var(--base); }
+    .qr-share .qr-social svg [stroke="#fff"] { stroke: var(--base); }
+    .qr-share .qr-social svg [fill="#ff4500"] { fill: var(--dither); }
+    .qr-share .qr-social svg [stroke="#ff4500"] { stroke: var(--dither); }
+    .qr-share .qr-social button:hover svg > :first-child, .qr-share .qr-social button:focus-visible svg > :first-child,
+    .qr-share .qr-social button:hover svg [fill="#ff4500"], .qr-share .qr-social button:focus-visible svg [fill="#ff4500"] { fill: var(--highlight); }
+    .qr-share .qr-social button:hover svg [stroke="#ff4500"], .qr-share .qr-social button:focus-visible svg [stroke="#ff4500"] { stroke: var(--highlight); }
+    .qr-share .qr-social button:hover, .qr-share .qr-social button:focus-visible { background: var(--base); }
+    .qr-share .qr-row { margin-top: 12px; }
     .qr-share .qr-note:empty { display: none; }
-    .qr-share .qr-hint { font-size: 11.5px; font-weight: 400; color: #5f6f7d; }
+    .qr-share .qr-hint { font-size: 12px; line-height: 16px; color: var(--dither); }
   `;
 
   const enc = encodeURIComponent;
@@ -161,7 +172,10 @@
     if (showText) card.appendChild(el('div', 'qr-text', text));
 
     const note = el('div', 'qr-note');
-    const say = (msg, cls = 'qr-ok') => { note.className = 'qr-note ' + cls; note.textContent = msg; };
+    const say = (msg, cls = 'qr-ok') => {
+      note.className = 'qr-note ' + cls;
+      note.textContent = cls === 'qr-err' && root.QRResultView ? QRResultView.errorText(msg) : msg;
+    };
     const fileFor = async () => new File([await get(current).blob], fileName(url || text, current), { type: 'image/png' });
 
     const row = el('div', 'qr-row');
@@ -173,7 +187,7 @@
         if (url) data.text = url;
         await navigator.share(data);
       } catch (e) {
-        if (e && e.name !== 'AbortError') say("Couldn't open the share menu here.", 'qr-err');
+        if (e && e.name !== 'AbortError') say("Couldn't open the share menu here. Use Copy image instead.", 'qr-err');
       }
     });
     const copyBtn = el('button', '', 'Copy image');

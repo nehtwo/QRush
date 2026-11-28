@@ -1,5 +1,16 @@
-importScripts('lib/zxing-reader.js', 'src/decoder.js', 'src/qr-core.js', 'src/settings.js', 'src/inject.js',
-  'src/context-menu.js');
+importScripts('lib/zxing-reader.js', 'src/decoder.js', 'src/qr-core.js', 'src/settings.js', 'src/theme.js', 'src/dither.js',
+  'src/logo.js', 'src/inject.js', 'src/context-menu.js');
+
+// The toolbar icon follows the theme. The manifest's PNGs are the default (Monochrome) version; the
+// browser forgets a set icon on restart, so it's set again whenever this worker starts.
+function paintIcon(id) {
+  const colors = QRTheme.THEMES.find((t) => t.id === id) || QRTheme.THEMES[0];
+  try {
+    chrome.action.setIcon({ imageData: QRLogo.imageData(colors, [16, 32]) }).catch(() => {});
+  } catch { /* no OffscreenCanvas here: keep the manifest icon */ }
+}
+QRTheme.load().then(paintIcon);
+QRTheme.onChange(paintIcon);
 
 // Screenshots are JPEG: much faster to encode, transfer and decode than PNG, and at
 // this quality QR codes still decode reliably (checked against the test fixtures).
@@ -10,9 +21,57 @@ const MAX_AUTO_CODES = 4;
 chrome.runtime.onInstalled.addListener(() => QRContextMenu.sync());
 chrome.runtime.onStartup.addListener(() => QRContextMenu.sync());
 chrome.storage.onChanged.addListener((changes) => {
-  if (changes.contextMenu || changes.contextMenuOpen) QRContextMenu.sync();
+  if (changes.contextMenu || changes.contextMenuOpen || changes.contextMenuMake) QRContextMenu.sync();
 });
-chrome.contextMenus.onClicked.addListener((info, tab) => QRContextMenu.onClicked(info, tab));
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === QRContextMenu.MENU_MAKE_SEL || info.menuItemId === QRContextMenu.MENU_MAKE_LINK) {
+    return makeFromMenu(info, tab).catch(flashErrorBadge);
+  }
+  QRContextMenu.onClicked(info, tab);
+});
+
+// --- Making QR codes from a page: the highlighted link (right-click or Alt+R), or the page's
+// own address when nothing is highlighted. Shown in a panel on the page; on pages where
+// extensions can't run (chrome://, the Web Store) the popup's QR maker opens instead.
+async function makeQr(tab, text, frameId = 0) {
+  if (!tab || tab.id == null) throw new Error('No active tab.');
+  const value = QRCore.linkFromSelection(text);
+  const target = { tabId: tab.id, frameIds: [frameId] };
+  const theme = QRTheme.load();
+  try {
+    await QRInject.ensure(target, 'make');
+    await chrome.scripting.executeScript({
+      target,
+      func: (t, th) => window.__qrMakeShow(t, th),
+      args: [value, await theme],
+    });
+  } catch {
+    await chrome.storage.session.set({ pendingMake: value });
+    await chrome.action.openPopup();
+  }
+}
+
+// Right-click: a highlighted link's text, or the link under the pointer. Highlighted text
+// that isn't an address (e.g. "click here" on a link) uses the link itself.
+function makeFromMenu(info, tab) {
+  const sel = QRCore.linkFromSelection(info.selectionText || '');
+  const useLink = info.linkUrl && (info.menuItemId === QRContextMenu.MENU_MAKE_LINK || !/^https?:\/\//i.test(sel));
+  return makeQr(tab, useLink ? info.linkUrl : sel, info.frameId || 0);
+}
+
+// Alt+R: the highlighted text in any frame of the page, else the page's address.
+async function makeFromShortcut(tab) {
+  let text = '', frameId = 0;
+  const selected = () => String(window.getSelection() || '').trim();
+  // The page itself first; frames only if nothing is highlighted there (some can't be read).
+  for (const target of [{ tabId: tab.id, frameIds: [0] }, { tabId: tab.id, allFrames: true }]) {
+    try {
+      const hit = (await chrome.scripting.executeScript({ target, func: selected })).find((r) => r.result);
+      if (hit) { ({ result: text, frameId } = hit); break; }
+    } catch { /* can't read this page or frame: fall back to the page's address */ }
+  }
+  return makeQr(tab, text || tab.url || '', frameId);
+}
 
 // --- Snips. Content scripts can't run the WebAssembly decoder, so all decoding happens
 // here: the screenshot's pixels are kept (in memory only) while the snip overlay is open,
@@ -40,7 +99,8 @@ async function startSnip(tab, onCaptured = () => {}) {
   const target = { tabId: tab.id };
   QRDecoder.init().catch(() => {});
   const injected = QRInject.ensure(target, 'snip').then(() => true, () => false);
-  const settings = QRSettings.load();
+  // The overlay is drawn in the saved theme from its first frame.
+  const settings = Promise.all([QRSettings.load(), QRTheme.load()]).then(([s, theme]) => ({ ...s, theme }));
   let dataUrl;
   try {
     dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, CAPTURE);
@@ -130,6 +190,7 @@ function flashErrorBadge() {
 
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === 'start-snip') startSnip(tab).catch(flashErrorBadge);
+  if (command === 'make-qr') makeFromShortcut(tab).catch(flashErrorBadge);
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

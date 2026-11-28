@@ -190,3 +190,15 @@ test('crop: copies a rectangle', () => {
   assert.deepEqual([...c.data], [...img.data.subarray(36, 44)]);
   assert.equal(c.width, 2);
 });
+
+test('linkFromSelection: highlighted text becomes a link for the QR code', () => {
+  assert.equal(core.linkFromSelection('https://example.com/a?b=1'), 'https://example.com/a?b=1');
+  assert.equal(core.linkFromSelection('  (https://example.com/page).'), 'https://example.com/page');
+  assert.equal(core.linkFromSelection('example.com/launch'), 'https://example.com/launch');
+  assert.equal(core.linkFromSelection('www.example.co.uk'), 'https://www.example.co.uk');
+  assert.equal(core.linkFromSelection('"pump.fun/coin/abcpump",'), 'https://pump.fun/coin/abcpump');
+  // Not a link: kept as it is, so any text can still become a code.
+  assert.equal(core.linkFromSelection('Meet at 5pm'), 'Meet at 5pm');
+  assert.equal(core.linkFromSelection('javascript:alert(1)'), 'javascript:alert(1)');
+  assert.equal(core.linkFromSelection(''), '');
+});

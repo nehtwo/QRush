@@ -6,32 +6,60 @@ const style = document.createElement('style');
 style.textContent = QRResultView.CSS + QRShare.CSS;
 document.head.appendChild(style);
 
+// The artwork, and the room it needs: it steps aside while the QR maker or a result is
+// showing, so the popup stays within Chrome's 600px height.
+const art = QRArtwork.mount(document.getElementById('art'), document.getElementById('artToggle'));
+function updateCompact() {
+  const compact = !document.getElementById('maker').hidden || !resultBox.hidden;
+  document.body.classList.toggle('compact', compact);
+  art.setHidden(compact);
+}
+
+// Stepped progress bar while a pasted image is read (only if that takes a moment).
+const progressBox = document.getElementById('progress');
+const progressCanvas = document.getElementById('progressBar');
+progressCanvas.width = 105; // 315px at 3px per dot
+progressCanvas.height = 3; // 9px inside the 2px border
+const progressBar = QRDither.progress(progressCanvas);
+async function withProgress(work) {
+  const show = setTimeout(() => { progressBox.hidden = false; progressBar.start(); }, 120);
+  try {
+    return await work();
+  } finally {
+    clearTimeout(show);
+    progressBar.stop().set(0);
+    progressBox.hidden = true;
+  }
+}
+
 document.getElementById('settings').addEventListener('click', (e) => {
   e.preventDefault();
   chrome.runtime.openOptionsPage();
 });
 
-// Show the snip shortcut the user has actually set (it can be changed in Settings).
+// Show the shortcuts the user has actually set (they can be changed in Settings).
 chrome.commands.getAll().then((cmds) => {
-  const snip = cmds.find((c) => c.name === 'start-snip');
   const hint = document.getElementById('hint');
-  if (snip && snip.shortcut) {
-    hint.append('Shortcut: ');
-    snip.shortcut.split('+').forEach((k, i) => {
+  const shown = [['start-snip', 'Snip'], ['make-qr', 'Make QR']]
+    .map(([name, label]) => [cmds.find((c) => c.name === name), label])
+    .filter(([cmd]) => cmd && cmd.shortcut);
+  if (!shown.length) return void (hint.textContent = 'No shortcuts set. Add them in Settings.');
+  shown.forEach(([cmd, label], n) => {
+    if (n) hint.append(' · ');
+    hint.append(label + ' ');
+    cmd.shortcut.split('+').forEach((k, i) => {
       if (i) hint.append('+');
       const kbd = document.createElement('kbd');
       kbd.textContent = k;
       hint.append(kbd);
     });
-  } else {
-    hint.textContent = 'No shortcut set — add one in Settings';
-  }
+  });
 });
 
 document.getElementById('snip').addEventListener('click', async () => {
   const res = await chrome.runtime.sendMessage({ type: 'start-snip' });
   if (res && res.ok) window.close();
-  else showError((res && res.error) || 'Could not start the snipping tool.');
+  else showError((res && res.error) || 'Could not start the snipping tool. Reload the page and try again.');
 });
 
 function showError(msg) {
@@ -41,9 +69,10 @@ function showError(msg) {
   card.className = 'qr-card';
   const note = document.createElement('div');
   note.className = 'qr-note qr-err';
-  note.textContent = msg;
+  note.textContent = QRResultView.errorText(msg);
   card.appendChild(note);
   resultBox.appendChild(card);
+  updateCompact();
 }
 
 async function imageDataFromBlob(blob) {
@@ -87,19 +116,26 @@ const POPUP_SCAN_SOUND_MS = 180;
 async function processBlob(blob) {
   const settingsP = QRSettings.load();
   let decoded;
-  try {
-    const pixels = await imageDataFromBlob(blob);
+  const failed = await withProgress(async () => {
     try {
-      await loadDecoder();
-      [decoded] = await QRDecoder.read(pixels, 1);
+      const pixels = await imageDataFromBlob(blob);
+      try {
+        await loadDecoder();
+        [decoded] = await QRDecoder.read(pixels, 1);
+      } catch {
+        return "The QR reader couldn't start. Reload QRush and try again.";
+      }
     } catch {
-      return showError("The QR reader couldn't start. Try reloading QRush.");
+      return "That file couldn't be read as an image. Try a PNG or JPG.";
     }
-  } catch {
-    return showError("That file couldn't be read as an image.");
-  }
+    return null;
+  });
+  if (failed) return showError(failed);
   resultBox.hidden = false;
-  if (!decoded) return QRResultView.render(resultBox, null, { emptyMessage: 'No QR code found in that image.' });
+  updateCompact();
+  if (!decoded) {
+    return QRResultView.render(resultBox, null, { emptyMessage: 'No QR code found in that image. Try a sharper or larger picture.' });
+  }
   const settings = await settingsP;
   QRFeedback.scanned(decoded.text, settings);
   if (QRActions.willOpen(decoded.text, settings) && QRFeedback.scanWillPlay(decoded.text, settings)) {
@@ -137,7 +173,7 @@ drop.addEventListener('drop', (e) => {
   e.preventDefault();
   drop.classList.remove('over');
   const file = [...e.dataTransfer.files].find((f) => f.type.startsWith('image/'));
-  if (file) processBlob(file); else showError('Drop an image file.');
+  if (file) processBlob(file); else showError("That isn't an image. Drop a PNG or JPG file.");
 });
 document.getElementById('file').addEventListener('change', (e) => {
   const file = e.target.files[0];
@@ -162,6 +198,7 @@ function openMaker() {
   maker.hidden = false;
   if (!makeText.value && /^https?:\/\//i.test(pageUrl)) makeText.value = pageUrl;
   drawCode();
+  updateCompact();
   makeText.focus();
   makeText.select(); // typing replaces the page address
 }
@@ -169,6 +206,7 @@ function closeMaker() {
   maker.hidden = true;
   createBtn.hidden = false;
   drop.hidden = false;
+  updateCompact();
 }
 
 function makerMessage(text) {
@@ -186,7 +224,9 @@ function drawCode() {
   // The QRush version needs the strongest error correction (room for the logo), so it holds less.
   if (bytes <= QRGen.maxBytes('H')) images.push({ id: 'qrush', label: 'QRush', make: () => QRGen.renderBranded(text) });
   if (bytes <= QRGen.maxBytes('M')) images.push({ id: 'plain', label: 'Plain', make: () => QRGen.renderPlain(text) });
-  if (!images.length) return makerMessage(`That's too long for a QR code (${bytes} of ${QRGen.maxBytes('M')} bytes).`);
+  if (!images.length) {
+    return makerMessage(QRResultView.errorText(`Too long for a QR code (${bytes} of ${QRGen.maxBytes('M')} bytes). Shorten the text.`));
+  }
   const info = QRCore.classify(text);
   QRShare.render(makerOut, {
     text,
@@ -204,3 +244,17 @@ makeText.addEventListener('input', () => {
   drawPending = requestAnimationFrame(drawCode);
 });
 createBtn.addEventListener('click', openMaker);
+
+// Branded codes are drawn in the theme's colours: redraw when it changes.
+QRTheme.onChange(() => { if (!maker.hidden) drawCode(); });
+
+// Alt+R or the right-click item on a page where QRush can't show its panel (chrome:// pages,
+// the Web Store) hands the text over here instead.
+try {
+  chrome.storage.session.get('pendingMake').then(({ pendingMake }) => {
+    if (typeof pendingMake !== 'string') return;
+    chrome.storage.session.remove('pendingMake');
+    makeText.value = pendingMake;
+    openMaker();
+  }).catch(() => {});
+} catch { /* no session storage here */ }

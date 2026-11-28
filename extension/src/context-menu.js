@@ -5,10 +5,17 @@
 (function (root) {
   const MENU_PUMP = 'qr-copy-pump-address';
   const MENU_OPEN = 'qr-open-link';
+  // Highlighted text and links: "Make QR code" (setting: contextMenuMake), handled in background.js.
+  const MENU_MAKE_SEL = 'qr-make-selection';
+  const MENU_MAKE_LINK = 'qr-make-link';
 
   async function sync() {
     const s = await QRSettings.load();
     await chrome.contextMenus.removeAll();
+    if (s.contextMenuMake) {
+      chrome.contextMenus.create({ id: MENU_MAKE_SEL, title: 'Make QR code for "%s"', contexts: ['selection'] });
+      chrome.contextMenus.create({ id: MENU_MAKE_LINK, title: 'Make QR code for this link', contexts: ['link'] });
+    }
     if (s.contextMenuOpen) {
       chrome.contextMenus.create({ id: MENU_OPEN, title: 'Open QR code link', contexts: ['image'] });
     }
@@ -89,7 +96,7 @@
   // at: code centre in viewport px; frac: code centre as a fraction of the image (URL fallback).
   async function pageCopy(address, message, src, at, frac) {
     if (!address) return QRFeedback.toast(message, false);
-    if (!(await QRActions.copyText(address))) return QRFeedback.toast("Couldn't copy to the clipboard", false);
+    if (!(await QRActions.copyText(address))) return QRFeedback.toast("Couldn't copy to the clipboard. Click the page and try again.", false);
     let x, y;
     if (at) {
       ({ x, y } = at);
@@ -130,11 +137,12 @@
         return;
       }
       if (text && (await injected)) chrome.scripting.executeScript({ target, func: pageScanSound }).catch(() => {});
-      message = !text ? 'No QR code found in that image.'
-        : `That QR code isn't a web link: ${text.length > 80 ? text.slice(0, 80) + '…' : text}`;
+      message = !text ? 'No QR code found in that image. Try Snip in the QRush popup instead.'
+        : `That QR code isn't a web link, so nothing was opened: ${text.length > 80 ? text.slice(0, 80) + '…' : text}`;
     } else {
       address = text && QRCore.extractPumpAddress(text);
-      message = !text ? 'No QR code found in that image.' : address ? '' : "That QR code isn't a pump.fun coin link.";
+      message = !text ? 'No QR code found in that image. Try Snip in the QRush popup instead.'
+        : address ? '' : "That QR code isn't a pump.fun coin link. Use Open QR code link instead.";
     }
 
     if (!(await injected)) return; // page doesn't allow scripts (e.g. chrome:// pages)
@@ -146,5 +154,5 @@
     } catch { /* tab closed or navigated away */ }
   }
 
-  root.QRContextMenu = { MENU_PUMP, MENU_OPEN, MENU_ID: MENU_PUMP, sync, onClicked, pageCopy, pageScanSound };
+  root.QRContextMenu = { MENU_PUMP, MENU_OPEN, MENU_MAKE_SEL, MENU_MAKE_LINK, MENU_ID: MENU_PUMP, sync, onClicked, pageCopy, pageScanSound };
 })(typeof self !== 'undefined' ? self : this);

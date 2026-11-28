@@ -9,8 +9,42 @@ pumpSection.addEventListener('toggle', () => {
   try { localStorage.setItem('pumpSectionOpen', pumpSection.open ? '1' : '0'); } catch { /* storage blocked */ }
 });
 
+// --- Theme: text-mode choices, [x] Blue Screen  [ ] Terminal ... (a native radio group, so
+// arrow keys move between them and screen readers announce the selection).
+const themeChoices = $('themeChoices');
+for (const t of QRTheme.THEMES) {
+  const label = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'radio';
+  input.name = 'theme';
+  input.value = t.id;
+  input.className = 'box';
+  input.checked = t.id === QRTheme.current();
+  input.addEventListener('change', async () => {
+    if (!input.checked) return;
+    await QRTheme.save(t.id);
+    flashSaved();
+  });
+  label.append(input, document.createTextNode(t.name));
+  themeChoices.appendChild(label);
+}
+// Follow changes made elsewhere (another settings tab) and the saved value once it's read.
+QRTheme.onChange((id) => { for (const r of themeChoices.querySelectorAll('input')) r.checked = r.value === id; });
+QRTheme.load().then((id) => { for (const r of themeChoices.querySelectorAll('input')) r.checked = r.value === id; });
+
+// The pixel-art logo in the theme's colours (3px dots), redrawn for each theme.
+const logoArt = $('logoArt');
+logoArt.width = logoArt.height = QRLogo.GRID;
+const drawLogo = () => {
+  const ctx = logoArt.getContext('2d');
+  ctx.clearRect(0, 0, logoArt.width, logoArt.height);
+  QRLogo.draw(ctx, QRTheme.colors());
+};
+drawLogo();
+QRTheme.onChange(drawLogo);
+
 function flashSaved() {
-  saved.textContent = 'Saved ✓';
+  saved.textContent = 'Saved.';
   clearTimeout(timer);
   timer = setTimeout(() => { saved.textContent = ''; }, 1500);
 }
@@ -24,7 +58,7 @@ const SOUNDS = {
     builtInName: 'Built-in cha-ching', burst: true },
   scan: { enabled: 'scanSoundEnabled', volume: 'scanVolume', volumeVal: 'scanVolumeVal', rows: 'scanSoundRows',
     name: 'scanSoundName', choose: 'chooseScanSound', file: 'scanSoundFile', reset: 'resetScanSound',
-    test: 'testScanSound', msg: 'scanSoundMsg', builtInName: 'Built-in chime', burst: false },
+    test: 'testScanSound', msg: 'scanSoundMsg', builtInName: 'Built-in chime (90s synth)', burst: false },
 };
 
 // Options that only make sense while another one is on.
@@ -91,7 +125,7 @@ function readAsDataUrl(file) {
 
 function setupSound(kind, ids) {
   const msg = (text, isError = false) => {
-    $(ids.msg).textContent = text;
+    $(ids.msg).textContent = isError ? '*** ERROR: ' + text : text;
     $(ids.msg).className = isError ? 'desc err' : 'desc';
   };
   const render = async () => {
@@ -144,6 +178,7 @@ for (const [kind, ids] of Object.entries(SOUNDS)) setupSound(kind, ids);
 
 const LABELS = {
   'start-snip': 'Snip a QR code from the current tab',
+  'make-qr': 'Make a QR code from the highlighted link (or the page)',
   _execute_action: 'Open the popup (paste a QR image)',
 };
 
@@ -161,7 +196,10 @@ async function renderShortcuts() {
       k.textContent = cmd.shortcut;
       keys.appendChild(k);
     } else {
-      keys.innerHTML = '<span class="unset">Not set</span>';
+      const unset = document.createElement('span');
+      unset.className = 'unset';
+      unset.textContent = 'Not set';
+      keys.appendChild(unset);
     }
     tr.append(name, keys);
     table.appendChild(tr);

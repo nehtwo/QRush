@@ -14,3 +14,6 @@ desktop.ini
 *.zip
 *.crx
 *.pem
+
+# Launch video output (frames, tools, renders)
+brag-output*/

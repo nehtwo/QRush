@@ -293,7 +293,15 @@
   const maxBytes = (ecl = 'M', ver = 40) => Math.floor((dataCodewords(ver, ECL[ecl]) * 8 - 4 - countBits(ver)) / 8);
 
   // ---------- Rendering (browser only) ----------
-  const INK = '#22313d', MINT = '#2ec4a0', CORAL = '#ff7a6b';
+  // Branded codes use the current theme (src/theme.js): --base modules on a --highlight
+  // background, which is dark-on-light with strong contrast in every theme.
+  const FALLBACK = { base: '#000000', dither: '#AAAAAA', highlight: '#FFFFFF' };
+  function themeColors(theme) {
+    const T = root.QRTheme;
+    if (!T) return FALLBACK;
+    const id = theme || T.current();
+    return T.THEMES.find((t) => t.id === id) || T.THEMES[0];
+  }
 
   function newCanvas(w, h) {
     const c = document.createElement('canvas');
@@ -317,110 +325,72 @@
     return c;
   }
 
-  // Modules left blank under the logo: a square in the middle, about 22% of the width
-  // (5% of the area; level H codes survive up to ~30% damage).
+  // Modules left blank under the logo: a square in the middle, about 26% of the width (plus a
+  // 1-module border: under 10% of the area; level H codes survive up to ~30% damage).
   function logoArea(size) {
-    let n = Math.round(size * 0.22);
+    let n = Math.round(size * 0.26);
     if ((size - n) % 2) n++;
     n = Math.max(5, n);
     const start = (size - n) / 2;
     return { start, n };
   }
 
-  function isFinder(x, y, size) {
-    return (x < 7 && y < 7) || (x >= size - 7 && y < 7) || (x < 7 && y >= size - 7);
+  // The 5x7 pixel font, drawn with whole-pixel squares (no anti-aliasing).
+  function drawPixelText(ctx, text, x, y, scale) {
+    QRDither.pixelText(text, (dx, dy) => ctx.fillRect(x + dx * scale, y + dy * scale, scale, scale));
   }
 
-  // The QRush tile (icons/logo-small.svg), drawn with canvas paths so it works on any page.
-  function drawLogo(ctx, x, y, s) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s / 32, s / 32);
-    ctx.fillStyle = MINT;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, 32, 32, 8);
-    ctx.fill();
-    ctx.strokeStyle = CORAL;
-    ctx.lineWidth = 2.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(3, 11.5); ctx.lineTo(9.5, 11.5);
-    ctx.moveTo(1.5, 16.5); ctx.lineTo(8.5, 16.5);
-    ctx.moveTo(3.5, 21.5); ctx.lineTo(9.5, 21.5);
-    ctx.stroke();
-    ctx.translate(3.2, 0);
-    ctx.transform(1, 0, Math.tan((-10 * Math.PI) / 180), 1, 0, 0);
-    ctx.fillStyle = '#fff';
-    ctx.beginPath();
-    ctx.roundRect(11, 6, 19, 19, 3.5);
-    ctx.fill();
-    ctx.fillStyle = INK;
-    for (const [rx, ry] of [[13, 8], [22, 8], [13, 17]]) {
-      ctx.beginPath();
-      ctx.roundRect(rx, ry, 6, 6, 1.2);
-      ctx.fill();
-    }
-    ctx.fillRect(22, 17, 2.6, 2.6);
-    ctx.fillRect(25.4, 20.4, 2.6, 2.6);
-    ctx.fillStyle = '#fff';
-    for (const [rx, ry] of [[15, 10], [24, 10], [15, 19]]) ctx.fillRect(rx, ry, 2, 2);
-    ctx.restore();
+  // The QRush logo for the middle of a code: the pixel-art logo (src/logo.js) at a whole-pixel
+  // scale, or, where that isn't loaded, a --base tile with a pixel "Q". s: space in px.
+  function drawLogo(ctx, x, y, s, colors = themeColors()) {
+    if (root.QRLogo) return QRLogo.draw(ctx, colors, Math.floor(s), x, y); // whole-pixel scale, centred
+    const unit = Math.max(1, Math.floor(s / 11)); // 11 units: frame, padding, 7-pixel glyph
+    const size = unit * 11;
+    x += Math.floor((s - size) / 2);
+    y += Math.floor((s - size) / 2);
+    ctx.fillStyle = colors.dither;
+    ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = colors.base;
+    ctx.fillRect(x + unit, y + unit, size - unit * 2, size - unit * 2);
+    ctx.fillStyle = colors.highlight;
+    drawPixelText(ctx, 'Q', x + unit * 3, y + unit * 2, unit);
   }
 
-  // QRush-branded code: level H, softly rounded modules, rounded finder eyes, the logo in
-  // the middle and the QRush name underneath. Dark on white so every phone can read it.
-  function renderBranded(text, { target = 760 } = {}) {
+  // QRush-branded code: level H, square modules in the theme's --base on --highlight, the
+  // mark in the middle and the name in pixel letters underneath. Dark on light, so every
+  // phone can read it. theme: a theme id (defaults to the current one).
+  function renderBranded(text, { target = 760, theme } = {}) {
+    const colors = themeColors(theme);
     const qr = encode(text, { ecl: 'H', minVersion: 4 }); // version 4+: the logo covers a small share
     const { size, modules } = qr;
     const quiet = 4;
     const px = Math.max(6, Math.round(target / (size + quiet * 2)));
     const w = (size + quiet * 2) * px;
-    const fontPx = Math.round(w * 0.06); // the name is the same size whatever the code's density
-    const c = newCanvas(w, w + Math.round(fontPx * 0.8)); // name row, partly in the bottom quiet zone
+    const scale = Math.max(2, Math.round((w * 0.05) / 7)); // name: 7 pixels tall, same size at any density
+    const nameH = 7 * scale;
+    // The name sits 2 modules under the code, inside the bottom margin.
+    const nameY = (quiet + size + 2) * px;
+    const c = newCanvas(w, Math.max(w, nameY + nameH + px));
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#fff';
+    ctx.fillStyle = colors.highlight;
     ctx.fillRect(0, 0, c.width, c.height);
     const ox = quiet * px, oy = quiet * px;
     const { start, n } = logoArea(size);
     const inLogo = (x, y) => x >= start - 1 && x < start + n + 1 && y >= start - 1 && y < start + n + 1;
 
-    ctx.fillStyle = INK;
-    const r = px * 0.28;
+    ctx.fillStyle = colors.base;
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
-        if (!modules[y * size + x] || isFinder(x, y, size) || inLogo(x, y)) continue;
-        ctx.beginPath();
-        ctx.roundRect(ox + x * px, oy + y * px, px, px, r);
-        ctx.fill();
+        if (modules[y * size + x] && !inLogo(x, y)) ctx.fillRect(ox + x * px, oy + y * px, px, px);
       }
     }
-    // Finder eyes: rounded ring and centre.
-    for (const [fx, fy] of [[0, 0], [size - 7, 0], [0, size - 7]]) {
-      const X = ox + fx * px, Y = oy + fy * px;
-      ctx.fillStyle = INK;
-      ctx.beginPath();
-      ctx.roundRect(X, Y, 7 * px, 7 * px, px * 1.8);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.roundRect(X + px, Y + px, 5 * px, 5 * px, px * 1.2);
-      ctx.fill();
-      ctx.fillStyle = INK;
-      ctx.beginPath();
-      ctx.roundRect(X + 2 * px, Y + 2 * px, 3 * px, 3 * px, px * 0.9);
-      ctx.fill();
-    }
-    drawLogo(ctx, ox + start * px, oy + start * px, n * px);
+    // The logo fills the blank square, leaving half a module clear on each side.
+    drawLogo(ctx, ox + (start - 0.5) * px, oy + (start - 0.5) * px, (n + 1) * px, colors);
 
-    // Name: "Q" in ink, "Rush" in coral.
-    ctx.font = `800 ${fontPx}px 'QRush Sans', Inter, 'Segoe UI', system-ui, sans-serif`;
-    ctx.textBaseline = 'middle';
-    const a = ctx.measureText('Q').width, b = ctx.measureText('Rush').width;
-    const tx = (w - a - b) / 2, ty = w + fontPx * 0.05;
-    ctx.fillStyle = INK;
-    ctx.fillText('Q', tx, ty);
-    ctx.fillStyle = CORAL;
-    ctx.fillText('Rush', tx + a, ty);
+    const name = 'QRush';
+    const tw = (name.length * 6 - 1) * scale;
+    ctx.fillStyle = colors.base;
+    drawPixelText(ctx, name, Math.round((w - tw) / 2), nameY, scale);
     return c;
   }
 

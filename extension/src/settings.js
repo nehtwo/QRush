@@ -7,6 +7,7 @@
     copyFeedbackDelay: true, // ...pause just enough for the "copied" feedback to show before opening
     contextMenu: true,   // right-click menu on images: copy pump.fun address
     contextMenuOpen: true, // right-click menu on images: open any QR code's link
+    contextMenuMake: true, // right-click menu on highlighted text and links: make a QR code
     snipMode: 'click',   // 'click' a QR code to grab it, or 'drag' a box around it
     soundEnabled: true,  // play a sound when an address is copied
     volume: 0.6,         // 0..1

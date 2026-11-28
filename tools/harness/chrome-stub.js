@@ -77,19 +77,23 @@
       getManifest: () => ({ version: 'harness' }),
       getURL: (p) => '/extension/' + p,
     },
-    action: { setBadgeText() {}, setBadgeBackgroundColor() {} },
+    action: { setBadgeText() {}, setBadgeBackgroundColor() {}, setIcon: async (d) => { log.icons = (log.icons || 0) + 1; window.__icon = d; } },
     storage: {
       sync: {
         get: async (defaults) => ({ ...defaults, ...store }),
         set: async (patch) => {
           Object.assign(store, patch);
           const changes = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, { newValue: v }]));
-          listeners.forEach((l) => l(changes));
+          listeners.forEach((l) => l(changes, 'sync'));
         },
       },
       local: {
         get: async (key) => (key in local ? { [key]: local[key] } : {}),
-        set: async (patch) => { Object.assign(local, patch); },
+        set: async (patch) => {
+          Object.assign(local, patch);
+          const changes = Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, { newValue: v }]));
+          listeners.forEach((l) => l(changes, 'local'));
+        },
         remove: async (key) => { delete local[key]; },
       },
       onChanged: { addListener: (l) => listeners.push(l) },
@@ -98,7 +102,8 @@
       onCommand: noopEvt,
       getAll: async () => [
         { name: '_execute_action', description: '', shortcut: '' },
-        { name: 'start-snip', description: 'Snip a QR code from this tab', shortcut: 'Alt+Shift+Q' },
+        { name: 'start-snip', description: 'Snip a QR code from this tab', shortcut: 'Alt+Q' },
+        { name: 'make-qr', description: 'Make a QR code from the highlighted link (or this page)', shortcut: 'Alt+R' },
       ],
     },
     tabs: {

@@ -1,0 +1,57 @@
+/* Settings page layout. Colours and components come from theme.css and ui.css. */
+body { font-size: 14px; line-height: 20px; }
+main { max-width: 640px; margin: 24px auto 48px; padding: 0 16px; }
+.brandbar { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+.logo-art { width: 96px; height: 96px; image-rendering: pixelated; flex: none; }
+h1 { font-size: 24px; line-height: 28px; font-weight: 700; margin: 0; }
+h1 small { display: block; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--dither); text-transform: uppercase; letter-spacing: .04em; }
+
+.card { margin: 0 0 24px; padding: 0 16px 12px; border: 2px solid var(--highlight); border-radius: 0; }
+/* Section heading: an inverted strip across the top of the card, like a system dialog title. */
+h2 { margin: 0 -16px 4px; padding: 2px 16px; font-size: 14px; line-height: 20px; font-weight: 700;
+  background: var(--dither); color: var(--base); }
+fieldset.card { min-width: 0; }
+fieldset.card legend { float: left; width: calc(100% + 32px); margin: 0 -16px 8px; padding: 0; }
+fieldset.card legend h2 { margin: 0; }
+fieldset.card legend + * { clear: both; }
+
+/* Theme: text-mode choices in one row, [x] Blue Screen  [ ] Terminal ... */
+.choices { display: flex; flex-wrap: wrap; gap: 4px 24px; padding: 8px 0 4px; }
+.choices label { display: inline-flex; gap: 4px; align-items: center; cursor: pointer; white-space: nowrap; }
+.choices label:hover { text-decoration: underline; }
+
+label.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; cursor: pointer; }
+label.opt + label.opt { padding-top: 16px; background: var(--rule-img) repeat-x left top / 12px 6px; image-rendering: pixelated; }
+label.opt.sub { padding-left: 36px; }
+label.opt.disabled, .row.disabled { color: var(--dither); cursor: default; }
+label.opt.disabled strong { text-decoration: line-through; }
+.desc { font-size: 13px; }
+.note { margin: 0 0 4px; }
+code { font: inherit; font-size: 13px; padding: 0 4px; border: 2px solid var(--dither); }
+
+/* pump.fun: one collapsible section, [+] / [-] */
+details.card { padding: 0; }
+details.card > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary:hover .title { text-decoration: underline; }
+summary .title { flex: 1; font-weight: 700; }
+summary .title small { display: block; font-weight: 400; font-size: 13px; color: var(--dither); }
+summary .chev { flex: none; font-weight: 700; }
+summary .chev::before { content: '[+]'; }
+details[open] summary .chev::before { content: '[-]'; }
+.well { margin: 0 16px 12px; padding: 0 12px 8px; border: 2px solid var(--dither); }
+.well h3 { margin: 12px 0 0; font-size: 13px; font-weight: 700; color: var(--dither); text-transform: uppercase; letter-spacing: .04em; }
+
+table { width: 100%; border-collapse: collapse; margin: 4px 0 12px; }
+td { padding: 8px 0; }
+tr + tr td { background: var(--rule-img) repeat-x left top / 12px 6px; image-rendering: pixelated; padding-top: 12px; }
+td.keys { text-align: right; white-space: nowrap; }
+.unset { color: var(--dither); font-size: 13px; }
+#saved { position: sticky; bottom: 12px; min-height: 24px; display: inline-block; padding: 0 8px; font-weight: 700; }
+#saved:not(:empty) { background: var(--highlight); color: var(--base); }
+.row { padding: 0 0 12px 36px; }
+.line { display: flex; align-items: center; gap: 12px; margin: 8px 0; flex-wrap: wrap; }
+.lbl { width: 64px; color: var(--dither); font-size: 13px; }
+.sound-name { font-weight: 700; overflow-wrap: anywhere; }
+input[type=range] { width: 192px; }
+.err { color: var(--highlight); font-weight: 700; }

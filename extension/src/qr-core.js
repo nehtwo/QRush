@@ -18,6 +18,17 @@
     return { kind: 'other', text };
   }
 
+  // Highlighted text -> what to put in a QR code. A link keeps its address (wrapping quotes,
+  // brackets and trailing punctuation are dropped); a bare address such as "example.com/page"
+  // or "www.example.com" gets https:// so phones open it; any other text is kept as it is.
+  function linkFromSelection(text) {
+    let t = String(text || '').trim();
+    const bare = t.replace(/^[<("'“‘\[]+/, '').replace(/[>)"'”’\].,;:!?]+$/, '');
+    if (/^https?:\/\/\S+$/i.test(bare)) return bare;
+    if (/^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([/?#]\S*)?$/i.test(bare)) return 'https://' + bare;
+    return t;
+  }
+
   // https://pump.fun/coin/<address ending in "pump"> -> address, else null.
   function extractPumpAddress(text) {
     const url = parseUrl(text);
@@ -100,7 +111,7 @@
     return { x: (region[0] + c.x) / s, y: (region[1] + c.y) / s };
   }
 
-  const api = { classify, extractPumpAddress, crop, covers, findAllCodes, decodeAt, cropRegion,
+  const api = { classify, linkFromSelection, extractPumpAddress, crop, covers, findAllCodes, decodeAt, cropRegion,
     locationCenter, codeCenterInView };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.QRCore = api;
