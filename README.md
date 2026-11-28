@@ -6,6 +6,11 @@
 
 <p align="center"><b>Read any QR code on your screen in milliseconds. Nothing ever leaves your computer.</b></p>
 
+<p align="center">
+  <a href="docs/QRush.mp4"><img src="docs/QRush.jpg" width="720" alt="QRush launch video: click to watch (34 seconds, with sound)"></a><br>
+  <sub>▶ <a href="docs/QRush.mp4">Watch the launch video</a> (34 s, with sound)</sub>
+</p>
+
 QRush is a browser extension that reads QR codes straight off your screen, so you never have to point your phone
 at your own monitor again. Press **Alt+Q**, click the code, done. It also turns any link into a QR code with
 **Alt+R**. Works in Chrome, Edge, Brave, Opera, Vivaldi and other Chromium browsers.
