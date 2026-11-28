@@ -1,0 +1,30 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>QRush decoder benchmark</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; }
+    table { border-collapse: collapse; margin: 12px 0 24px; }
+    th, td { border: 1px solid #ccc; padding: 4px 10px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    canvas.scene { width: 320px; border: 1px solid #ccc; margin: 0 8px 8px 0; }
+  </style>
+  <!-- QRush's decoder runs with a stand-in for chrome.runtime (it only uses it to find its .wasm file). -->
+  <script src="/tools/harness/chrome-stub.js"></script>
+</head>
+<body>
+  <h1>QR decoder benchmark</h1>
+  <p id="status">Running…</p>
+  <div id="out"></div>
+  <div id="scenes"></div>
+
+  <script src="/extension/lib/zxing-reader.js"></script>
+  <script src="/extension/src/decoder.js"></script>
+  <script src="/extension/src/qr-core.js"></script>
+  <script src="/extension/src/qr-gen.js"></script>
+  <script src="/node_modules/jsqr/dist/jsQR.js"></script>
+  <script src="/node_modules/@zxing/library/umd/index.min.js"></script>
+  <script type="module" src="bench.js"></script>
+</body>
+</html>

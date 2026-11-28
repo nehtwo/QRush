@@ -1,0 +1,176 @@
+{
+  "results": [
+    {
+      "decoder": "QRush (ZXing-C++, WebAssembly)",
+      "scene": "One code",
+      "expected": 1,
+      "found": 1,
+      "ms": 7.299999952316284
+    },
+    {
+      "decoder": "QRush (ZXing-C++, WebAssembly)",
+      "scene": "Three codes",
+      "expected": 3,
+      "found": 3,
+      "ms": 7.700000047683716
+    },
+    {
+      "decoder": "QRush (ZXing-C++, WebAssembly)",
+      "scene": "Small code (~2 px per module)",
+      "expected": 1,
+      "found": 1,
+      "ms": 7.200000047683716
+    },
+    {
+      "decoder": "QRush (ZXing-C++, WebAssembly)",
+      "scene": "Light on dark (dark-mode page)",
+      "expected": 1,
+      "found": 1,
+      "ms": 7.900000095367432
+    },
+    {
+      "decoder": "QRush (ZXing-C++, WebAssembly)",
+      "scene": "Tilted 20°",
+      "expected": 1,
+      "found": 1,
+      "ms": 8
+    },
+    {
+      "decoder": "QRush (ZXing-C++, WebAssembly)",
+      "scene": "Long link (dense code)",
+      "expected": 1,
+      "found": 1,
+      "ms": 7.400000095367432
+    },
+    {
+      "decoder": "jsQR 1.4.0",
+      "scene": "One code",
+      "expected": 1,
+      "found": 1,
+      "ms": 138.40000009536743
+    },
+    {
+      "decoder": "jsQR 1.4.0",
+      "scene": "Three codes",
+      "expected": 3,
+      "found": 1,
+      "ms": 129.70000004768372
+    },
+    {
+      "decoder": "jsQR 1.4.0",
+      "scene": "Small code (~2 px per module)",
+      "expected": 1,
+      "found": 1,
+      "ms": 149.30000019073486
+    },
+    {
+      "decoder": "jsQR 1.4.0",
+      "scene": "Light on dark (dark-mode page)",
+      "expected": 1,
+      "found": 1,
+      "ms": 297.5
+    },
+    {
+      "decoder": "jsQR 1.4.0",
+      "scene": "Tilted 20°",
+      "expected": 1,
+      "found": 1,
+      "ms": 143.80000019073486
+    },
+    {
+      "decoder": "jsQR 1.4.0",
+      "scene": "Long link (dense code)",
+      "expected": 1,
+      "found": 1,
+      "ms": 142.80000019073486
+    },
+    {
+      "decoder": "ZXing-JS (@zxing/library 0.21.3)",
+      "scene": "One code",
+      "expected": 1,
+      "found": 1,
+      "ms": 10
+    },
+    {
+      "decoder": "ZXing-JS (@zxing/library 0.21.3)",
+      "scene": "Three codes",
+      "expected": 3,
+      "found": 0,
+      "ms": 11.700000047683716
+    },
+    {
+      "decoder": "ZXing-JS (@zxing/library 0.21.3)",
+      "scene": "Small code (~2 px per module)",
+      "expected": 1,
+      "found": 1,
+      "ms": 9
+    },
+    {
+      "decoder": "ZXing-JS (@zxing/library 0.21.3)",
+      "scene": "Light on dark (dark-mode page)",
+      "expected": 1,
+      "found": 0,
+      "ms": 9.5
+    },
+    {
+      "decoder": "ZXing-JS (@zxing/library 0.21.3)",
+      "scene": "Tilted 20°",
+      "expected": 1,
+      "found": 1,
+      "ms": 11.200000047683716
+    },
+    {
+      "decoder": "ZXing-JS (@zxing/library 0.21.3)",
+      "scene": "Long link (dense code)",
+      "expected": 1,
+      "found": 1,
+      "ms": 11.200000047683716
+    },
+    {
+      "decoder": "Nimiq qr-scanner 1.4.2",
+      "scene": "One code",
+      "expected": 1,
+      "found": 1,
+      "ms": 145.60000014305115
+    },
+    {
+      "decoder": "Nimiq qr-scanner 1.4.2",
+      "scene": "Three codes",
+      "expected": 3,
+      "found": 1,
+      "ms": 154
+    },
+    {
+      "decoder": "Nimiq qr-scanner 1.4.2",
+      "scene": "Small code (~2 px per module)",
+      "expected": 1,
+      "found": 1,
+      "ms": 156.60000014305115
+    },
+    {
+      "decoder": "Nimiq qr-scanner 1.4.2",
+      "scene": "Light on dark (dark-mode page)",
+      "expected": 1,
+      "found": 1,
+      "ms": 301.2999999523163
+    },
+    {
+      "decoder": "Nimiq qr-scanner 1.4.2",
+      "scene": "Tilted 20°",
+      "expected": 1,
+      "found": 1,
+      "ms": 149.09999990463257
+    },
+    {
+      "decoder": "Nimiq qr-scanner 1.4.2",
+      "scene": "Long link (dense code)",
+      "expected": 1,
+      "found": 1,
+      "ms": 147.5
+    }
+  ],
+  "runs": 9,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+  "cpu": "13th Gen Intel(R) Core(TM) i9-13900K",
+  "date": "2026-11-28"
+}
