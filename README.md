@@ -12,7 +12,9 @@ at your own monitor again. Press **Alt+Q**, click the code, done. It also turns 
 
 ## ⚡ Built for speed
 
-- **About 7 ms to read every QR code on a full HD screen.** QRush decodes with
+- **About 0.3 ms to read the code you click.** QRush decodes just the small area around your click, so screen
+  size barely matters: 0.3 ms at both 1080p and 1440p.
+- **About 7 ms to find every QR code on a full HD screen**, outlining them all at once. QRush decodes with
   [ZXing-C++](https://github.com/zxing-cpp/zxing-cpp) compiled to WebAssembly: native-grade code running inside
   your browser.
 - **About 20× faster than the JavaScript QR libraries** many popular QR add-ons are built on, and up to 38× faster
